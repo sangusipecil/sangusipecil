@@ -1,0 +1,2840 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin — Sangu SiPecil</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Geist"', 'sans-serif'],
+            mono: ['"Geist Mono"', 'monospace'],
+          },
+          colors: {
+            forest: {
+              50: '#e6f4ef',
+              100: '#cce9df',
+              200: '#9cd3c0',
+              300: '#66b89d',
+              400: '#359c7c',
+              500: '#087a5b',
+              600: '#067054',
+              700: '#055c44',
+              800: '#045640',
+              900: '#023d2e',
+              950: '#012a1f',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Geist', sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      background-color: #f4f8f6;
+      color: #0f172a;
+    }
+    .sidebar-forest {
+      background: linear-gradient(180deg, #023d2e 0%, #012a1f 100%);
+    }
+    .hero-mint {
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(120deg, #023d2e 0%, #045640 55%, #067054 100%);
+      background-size: 28px 28px, 28px 28px, 100% 100%;
+      border: 1px solid #087a5b;
+    }
+    .hero-star {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .id-mono {
+      font-family: 'Geist Mono', monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #eef4f1; }
+    ::-webkit-scrollbar-thumb { background: #bfd6cc; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #1f6f54; }
+
+    /* Struk Thermal 58mm */
+    #print-area {
+      width: 58mm;
+      margin: 0 auto;
+      padding: 4mm 3mm;
+      background: #ffffff;
+      color: #000000;
+      font-size: 9px;
+      line-height: 1.4;
+      box-sizing: border-box;
+      overflow-wrap: anywhere;
+    }
+    .struk-zigzag {
+      height: 10px;
+      background:
+        linear-gradient(-45deg, #045640 5px, transparent 0),
+        linear-gradient(45deg, #045640 5px, transparent 0);
+      background-repeat: repeat-x;
+      background-size: 10px 10px;
+    }
+    #print-area * { box-sizing: border-box; color: #000000; max-width: 100%; }
+    #print-area .struk-logo-bw {
+      display: block;
+      max-height: 36px;
+      max-width: 140px;
+      margin: 0 auto 4px;
+      object-fit: contain;
+      filter: grayscale(100%) contrast(220%) brightness(95%);
+    }
+    #print-area .struk-dash {
+      border: 0;
+      border-top: 1px dashed #000000;
+      margin: 6px 0;
+    }
+    #print-area .struk-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    @media print {
+      @page { size: 58mm auto; margin: 0; }
+      body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
+      #mainDashboard, #modalAdmin, #modalTrxHariIni, #modalBiayaAdmin,
+      .struk-modal-header, .struk-modal-actions { display: none !important; }
+      #modalStrukAdmin {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      #print-area { width: 58mm !important; margin: 0 !important; padding: 2mm 2.5mm !important; }
+
+      /* Mode Print Laporan Riwayat Transaksi (A4 Landscape) */
+      body.print-laporan-mode {
+        background: #ffffff !important;
+      }
+      body.print-laporan-mode #modalStrukAdmin,
+      body.print-laporan-mode #toastNotif,
+      body.print-laporan-mode #sidebar,
+      body.print-laporan-mode #sidebarBackdrop,
+      body.print-laporan-mode header,
+      body.print-laporan-mode #section-dashboard,
+      body.print-laporan-mode #section-santri,
+      body.print-laporan-mode #section-topup,
+      body.print-laporan-mode #section-admin,
+      body.print-laporan-mode #section-pesantren,
+      body.print-laporan-mode .no-print {
+        display: none !important;
+      }
+      body.print-laporan-mode #mainDashboard,
+      body.print-laporan-mode #section-transaksi {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+      body.print-laporan-mode #print-laporan-header {
+        display: block !important;
+      }
+    }
+    #print-laporan-header {
+      display: none;
+    }
+
+    @keyframes floatCloudSlow {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(10px); }
+    }
+
+    @keyframes floatCloudFast {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(-12px); }
+    }
+
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1) translateY(0px); }
+      50% { transform: scale(1.06) translateY(-3px); }
+    }
+
+    @keyframes moonDrift {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-4px) rotate(3deg); }
+    }
+
+    .scene-cloud-1 { animation: floatCloudSlow 7s ease-in-out infinite; }
+    .scene-cloud-2 { animation: floatCloudFast 9s ease-in-out infinite; }
+    .scene-sun { transform-origin: center; animation: sunPulse 5s ease-in-out infinite; }
+    .scene-moon { transform-origin: center; animation: moonDrift 6s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Toast Notifikasi Sukses / Info -->
+  <div id="toastNotif" class="fixed top-5 right-5 z-[95] hidden max-w-sm w-[calc(100vw-2.5rem)] rounded-2xl bg-forest-950/95 backdrop-blur-md text-white px-4 py-3.5 shadow-2xl border border-emerald-400/30 flex items-center gap-3 transition-all duration-300">
+    <div class="w-9 h-9 rounded-xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center shrink-0">
+      <i class="fa-solid fa-circle-check text-lg"></i>
+    </div>
+    <div class="min-w-0 flex-1">
+      <div id="toastTitle" class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Berhasil</div>
+      <div id="toastMessage" class="text-sm font-semibold text-white leading-snug">Santri baru berhasil ditambahkan.</div>
+    </div>
+    <button type="button" onclick="hideToastNotif()" class="text-emerald-200/70 hover:text-white p-1 cursor-pointer" aria-label="Tutup Notifikasi">
+      <i class="fa-solid fa-xmark text-sm"></i>
+    </button>
+  </div>
+
+  <!-- ==================== 2. DASHBOARD UTAMA ==================== -->
+  <div id="mainDashboard" class="hidden min-h-screen w-full flex bg-gradient-to-br from-forest-900/15 via-[#e8f5ef] to-forest-600/15">
+    <div id="sidebarBackdrop" onclick="toggleSidebar(true)" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:sticky lg:top-0 inset-y-0 left-0 z-40 w-64 h-screen sidebar-forest text-white flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+      <div class="overflow-y-auto">
+        <div class="relative px-4 pt-6 pb-5 flex flex-col items-center justify-center text-center gap-2.5 border-b border-forest-800/80">
+          <button onclick="toggleSidebar(true)" class="lg:hidden absolute top-3.5 right-3.5 text-forest-200 hover:text-white p-1.5 cursor-pointer" aria-label="Tutup Menu">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+          <img
+            src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguputih.png"
+            alt="Sangu SiPecil"
+            class="h-12 sm:h-14 w-auto object-contain drop-shadow-sm"
+          />
+          <div class="min-w-0 max-w-full">
+            <div class="text-xs text-forest-200/85 truncate mt-0.5">Panel Admin Sangu SiPecil</div>
+            <div id="sidebarNamaPesantren" class="text-sm sm:text-base font-extrabold leading-snug tracking-tight break-words">PPS. NU Raden Keunyeup</div>
+          </div>
+        </div>
+
+        <nav class="p-3.5 space-y-1.5 text-[15px]">
+          <div class="px-3 pt-1 pb-1 text-xs font-bold uppercase tracking-wider text-forest-300/70">Menu Utama</div>
+          <button onclick="switchSection('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-forest-100 text-forest-950 font-bold shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-house w-4 text-center"></i>
+            <span>Beranda</span>
+          </button>
+          <button onclick="switchSection('santri')" data-nav="santri" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-forest-100/80 hover:bg-forest-800/70 hover:text-white font-medium transition cursor-pointer">
+            <i class="fa-solid fa-users w-4 text-center"></i>
+            <span>Data Santri</span>
+          </button>
+          <button onclick="switchSection('transaksi')" data-nav="transaksi" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-forest-100/80 hover:bg-forest-800/70 hover:text-white font-medium transition cursor-pointer">
+            <i class="fa-solid fa-receipt w-4 text-center"></i>
+            <span>Riwayat Transaksi</span>
+          </button>
+          <button onclick="switchSection('topup')" data-nav="topup" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-forest-100/80 hover:bg-forest-800/70 hover:text-white font-medium transition cursor-pointer">
+            <i class="fa-solid fa-wallet w-4 text-center"></i>
+            <span>Setor Tunai</span>
+            <span id="badgePendingTopup" class="ml-auto hidden px-2 py-0.5 text-xs font-bold rounded-full bg-amber-400 text-forest-950">0</span>
+          </button>
+
+          <div class="super-admin-only hidden px-3 pt-3 pb-1 text-xs font-bold uppercase tracking-wider text-amber-300/80">Super Admin</div>
+          <button type="button" onclick="switchSection('admin')" data-nav="admin" class="super-admin-only hidden nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-forest-100/80 hover:bg-forest-800/70 hover:text-white font-medium transition cursor-pointer">
+            <i class="fa-solid fa-user-shield w-4 text-center"></i>
+            <span>Admin</span>
+          </button>
+          <button type="button" onclick="switchSection('pesantren')" data-nav="pesantren" class="super-admin-only hidden nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-forest-100/80 hover:bg-forest-800/70 hover:text-white font-medium transition cursor-pointer">
+            <i class="fa-solid fa-mosque w-4 text-center"></i>
+            <span>Pesantren</span>
+          </button>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- KONTEN KANAN -->
+    <div class="flex-1 flex flex-col min-w-0 min-h-screen">
+      <!-- TOPBAR -->
+      <header class="bg-white border-b border-slate-200/80 px-4 sm:px-6 py-3 shrink-0 z-20">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-forest-50 cursor-pointer" aria-label="Menu">
+              <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+            <div class="min-w-0">
+              <h1 id="topbarTitle" class="text-2xl font-extrabold text-slate-900 tracking-tight truncate">Beranda</h1>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="relative hidden sm:block">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                type="text"
+                id="globalSearch"
+                oninput="renderAllViews()"
+                placeholder="Cari santri, ID, keterangan..."
+                class="w-56 md:w-64 pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-full text-sm focus:outline-none focus:bg-white focus:border-forest-600"
+              />
+            </div>
+            <button onclick="refreshAllData()" class="p-2.5 rounded-xl bg-forest-50 text-forest-700 hover:bg-forest-100 cursor-pointer" title="Sinkronisasi Data">
+              <i id="refreshIcon" class="fa-solid fa-arrows-rotate text-sm"></i>
+            </button>
+            <button type="button" onclick="openAdminModal()" class="flex items-center gap-2.5 pl-2.5 border-l border-slate-200 cursor-pointer">
+              <div id="headerUserAvatarWrap" class="w-8 h-8 rounded-full border-2 border-forest-600 bg-forest-100 text-forest-800 flex items-center justify-center overflow-hidden font-bold text-xs">
+                AD
+              </div>
+              <div class="text-left hidden sm:block">
+                <div id="headerUserName" class="text-sm font-bold text-slate-900 leading-tight">Admin</div>
+                <div id="headerUserRole" class="text-xs text-slate-500 leading-tight">Administrator</div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 px-3.5 sm:px-6 pt-5 pb-8 text-[15px]">
+        <!-- ==================== SECTION: BERANDA ==================== -->
+        <div id="section-dashboard" class="space-y-5">
+          <!-- HERO BANNER -->
+          <div id="heroBanner" class="hero-mint rounded-2xl p-6 sm:p-8 lg:p-9 flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative overflow-hidden transition-all duration-500 shadow-sm min-h-[220px] sm:min-h-[250px]">
+            <i class="fa-solid fa-star hero-star text-amber-300/90 text-xs top-6 left-[46%]"></i>
+            <i class="fa-solid fa-star hero-star text-emerald-300/75 text-[10px] top-12 left-[58%]"></i>
+            <i class="fa-solid fa-star hero-star text-amber-200/90 text-sm top-8 right-6"></i>
+
+            <div class="relative z-10 max-w-xl">
+              <div id="greetingDateBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200 bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-1.5 rounded-full mb-3">
+                <i id="greetingIcon" class="fa-regular fa-calendar"></i>
+                <span id="greetingDate">-</span>
+              </div>
+              <h2 id="greetingTitle" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Selamat pagi, Admin!</h2>
+              <p id="greetingSubtitle" class="text-base text-emerald-100/85 mt-1.5">Ringkasan saldo, transaksi harian, dan biaya administrasi Sangu SiPecil.</p>
+              <div class="flex flex-wrap items-center gap-2.5 mt-5">
+                <button onclick="switchSection('transaksi')" class="px-4 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-forest-950 text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer shadow-sm">
+                  <i class="fa-solid fa-receipt"></i>
+                  <span>Lihat Transaksi</span>
+                </button>
+                <button id="heroAddSantriBtn" type="button" onclick="openTambahSantriModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer backdrop-blur-sm">
+                  <i class="fa-solid fa-user-plus"></i>
+                  <span>Tambahkan Santri Baru</span>
+                </button>
+                <select
+                  id="heroPesantrenFilter"
+                  onchange="onChangeSuperAdminPesantren(this.value)"
+                  class="hidden px-4 py-2.5 rounded-xl bg-white text-forest-950 text-sm font-bold border border-forest-200 focus:outline-none cursor-pointer shadow-sm"
+                  aria-label="Filter Pondok Pesantren"
+                >
+                  <option value="ALL">Semua Pesantren</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="hidden md:flex items-end justify-end shrink-0 relative z-10 -mb-8 lg:-mb-9 -mr-2">
+              <div id="heroTimeScene" class="relative w-56 lg:w-64 h-36 lg:h-40 overflow-hidden"></div>
+            </div>
+          </div>
+
+          <!-- RINGKASAN KEUANGAN & STATISTIK TRANSAKSI -->
+          <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
+            <div class="bg-forest-900 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-white">
+              <div>
+                <h3 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
+                  <i class="fa-solid fa-chart-line text-amber-300"></i>
+                  <span>Ringkasan Keuangan &amp; Statistik Transaksi</span>
+                </h3>
+                <p class="text-xs text-emerald-100/80 mt-0.5">Uang masuk, uang keluar, tren harian, dan jenis transaksi Sangu SiPecil</p>
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-4">
+              <!-- 4 KPI CARDS UTAMA -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+                <div class="rounded-2xl p-4 sm:p-5 bg-forest-900 text-white flex items-center gap-3.5 shadow-sm">
+                  <div class="w-12 h-12 rounded-2xl bg-white/15 text-amber-300 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-wallet text-xl"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-200">Total Saldo Santri</div>
+                    <div id="kpiTotalSaldo" class="text-2xl sm:text-[26px] font-extrabold text-white tracking-tight truncate mt-0.5">Rp 0</div>
+                  </div>
+                </div>
+
+                <button type="button" onclick="openTrxHariIniModal()" class="text-left rounded-2xl p-4 sm:p-5 bg-white hover:bg-forest-50/50 border border-slate-200 flex items-center gap-3.5 shadow-sm transition cursor-pointer">
+                  <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-arrow-right-arrow-left text-xl"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Transaksi Hari Ini</div>
+                    <div id="kpiTrxHariIni" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight truncate mt-0.5">(0) Rp 0</div>
+                  </div>
+                </button>
+
+                <button type="button" onclick="openBiayaAdminModal()" class="text-left rounded-2xl p-4 sm:p-5 bg-white hover:bg-forest-50/50 border border-slate-200 flex items-center gap-3.5 shadow-sm transition cursor-pointer">
+                  <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-coins text-xl"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Biaya Admin Terkumpul</div>
+                    <div id="kpiBiayaAdmin" class="text-2xl sm:text-[26px] font-extrabold text-slate-900 tracking-tight truncate mt-0.5">Rp 0</div>
+                    <div id="kpiBiayaAdminCount" class="text-xs text-slate-500 mt-0.5">0 transaksi bulan ini</div>
+                  </div>
+                </button>
+
+                <div class="rounded-2xl p-4 sm:p-5 bg-white border border-slate-200 flex items-center gap-3.5 shadow-sm">
+                  <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-users text-xl"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Jumlah Santri</div>
+                    <div id="kpiJumlahSantri" class="text-2xl sm:text-[26px] font-extrabold text-slate-900 tracking-tight truncate mt-0.5">0 Santri</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AKTIVITAS TRANSAKSI -->
+          <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
+            <div class="bg-forest-900 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-white">
+              <h3 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
+                <i class="fa-solid fa-receipt text-amber-300"></i>
+                <span id="dashTrxHeading">Aktivitas Transaksi (Hari Ini)</span>
+              </h3>
+              <div class="flex items-center gap-3">
+                <select
+                  id="berandaPeriodeFilter"
+                  onchange="renderAllViews()"
+                  class="px-3.5 py-1.5 rounded-xl bg-white text-forest-950 text-sm font-bold border border-forest-200 focus:outline-none cursor-pointer shadow-sm"
+                >
+                  <option value="today" selected>Hari Ini</option>
+                  <option value="7d">7 Hari Terakhir</option>
+                  <option value="30d">30 Hari Terakhir</option>
+                  <option value="all">Semua Waktu</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-5">
+              <!-- 2 CHARTS ROW -->
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="lg:col-span-2 border border-slate-200/80 rounded-2xl p-4 bg-slate-50/40">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h4 class="text-base font-extrabold text-slate-900">Uang Masuk vs Uang Keluar</h4>
+                    <div class="inline-flex rounded-xl bg-slate-200/80 p-1 text-xs font-bold">
+                      <button type="button" id="btnChartBar" onclick="setFlowChartType('bar')" class="px-3 py-1 rounded-lg bg-forest-900 text-white cursor-pointer transition">Batang</button>
+                      <button type="button" id="btnChartLine" onclick="setFlowChartType('line')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer transition">Garis</button>
+                    </div>
+                  </div>
+                  <div class="h-56"><canvas id="flowTrendChart"></canvas></div>
+                </div>
+
+                <div class="border border-slate-200/80 rounded-2xl p-4 bg-slate-50/40 flex flex-col justify-between">
+                  <div>
+                    <h4 class="text-base font-extrabold text-slate-900">Transaksi Perkategori</h4>
+                    <p class="text-xs text-slate-500 mt-0.5">Berdasarkan jenis aktivitas</p>
+                  </div>
+                  <div class="h-44 my-3"><canvas id="jenisDonutChart"></canvas></div>
+                  <div id="jenisLegendList" class="space-y-1.5 text-sm"></div>
+                </div>
+              </div>
+
+              <div class="border-t border-slate-100 pt-4">
+                <div class="-mx-4 sm:-mx-5 bg-forest-900 px-4 sm:px-5 py-3 flex items-center justify-between gap-2 text-white rounded-none mb-2">
+                  <h4 class="text-base font-extrabold tracking-tight flex items-center gap-2">
+                    <i class="fa-solid fa-list-ul text-amber-300"></i>
+                    <span>Aktifitas Transaksi</span>
+                  </h4>
+                </div>
+                <div id="dashAllTrxList" class="divide-y divide-slate-100 text-[15px] max-h-[420px] overflow-y-auto pr-1"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SECTION: DATA SANTRI ==================== -->
+        <div id="section-santri" class="hidden bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
+          <div class="bg-forest-900 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-white">
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
+                <i class="fa-solid fa-users text-amber-300"></i>
+                <span>Data Santri</span>
+              </h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openTambahSantriModal()" class="px-3.5 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-forest-950 text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer shadow-sm">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>Tambah Santri</span>
+              </button>
+              <select id="filterKelas" onchange="renderAllViews()" class="px-3 py-1.5 rounded-xl bg-white text-forest-950 text-sm font-bold border border-forest-200 focus:outline-none cursor-pointer shadow-sm">
+                <option value="ALL">Semua Kelas</option>
+              </select>
+            </div>
+          </div>
+          <div class="p-4 sm:p-5 overflow-x-auto">
+            <table class="w-full text-left text-[15px] whitespace-nowrap">
+              <thead>
+                <tr class="bg-forest-50 border-b border-forest-100 text-forest-900">
+                  <th class="py-3 px-3">ID SiPecil</th>
+                  <th class="py-3 px-3">Nama Santri</th>
+                  <th class="py-3 px-3">Kelas</th>
+                  <th class="py-3 px-3">PIN</th>
+                  <th class="py-3 px-3">Limit Harian</th>
+                  <th class="py-3 px-3">Sisa Limit</th>
+                  <th class="py-3 px-3">Saldo</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tableSantriBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ==================== SECTION: RIWAYAT TRANSAKSI ==================== -->
+        <div id="section-transaksi" class="hidden bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
+          <div id="print-laporan-header" class="p-4 border-b border-slate-300 text-center">
+            <h2 class="text-lg font-extrabold text-slate-900">LAPORAN RIWAYAT TRANSAKSI</h2>
+            <p class="text-xs text-slate-600">Sangu SiPecil — PPS. NU Raden Keunyeup</p>
+            <p id="printLaporanMeta" class="text-[11px] text-slate-500 mt-1">-</p>
+          </div>
+          <div class="bg-forest-900 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-white no-print">
+            <h2 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left text-amber-300"></i>
+              <span>Riwayat Transaksi</span>
+            </h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btnBackupSheets" onclick="backupKeGoogleSheets()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-forest-950 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition cursor-pointer shadow-sm whitespace-nowrap">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span>Backup Sheets</span>
+              </button>
+              <button type="button" onclick="downloadRiwayatPdf()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition cursor-pointer shadow-sm whitespace-nowrap">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>Unduh PDF</span>
+              </button>
+              <button type="button" onclick="printRiwayatTransaksi()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
+                <i class="fa-solid fa-print"></i>
+                <span>Print</span>
+              </button>
+              <select id="filterKelasTrx" onchange="renderAllViews()" class="px-3 py-1.5 rounded-xl bg-white text-forest-950 text-sm font-bold border border-forest-200 focus:outline-none cursor-pointer shadow-sm">
+                <option value="ALL">Semua Kelas</option>
+              </select>
+            </div>
+          </div>
+          <div class="p-4 sm:p-5 overflow-x-auto">
+            <table class="w-full text-left text-[15px] whitespace-nowrap">
+              <thead>
+                <tr class="bg-forest-50 border-b border-forest-100 text-forest-900">
+                  <th class="py-2.5 px-3">ID Transaksi</th>
+                  <th class="py-2.5 px-3">Waktu</th>
+                  <th class="py-2.5 px-3">Nama Santri</th>
+                  <th class="py-2.5 px-3">Jenis Transaksi</th>
+                  <th class="py-2.5 px-3">Nominal</th>
+                  <th class="py-2.5 px-3">Keterangan</th>
+                  <th class="py-2.5 px-3 text-right no-print">Struk</th>
+                </tr>
+              </thead>
+              <tbody id="tableTrxBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ==================== SECTION: SETOR TUNAI ==================== -->
+        <div id="section-topup" class="hidden bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
+          <div class="bg-forest-900 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-white">
+            <h2 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
+              <i class="fa-solid fa-wallet text-amber-300"></i>
+              <span>Pengajuan Setor Tunai</span>
+            </h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="filterKelasTopup" onchange="renderAllViews()" class="px-3 py-1.5 rounded-xl bg-white text-forest-950 text-sm font-bold border border-forest-200 focus:outline-none cursor-pointer shadow-sm">
+                <option value="ALL">Semua Kelas</option>
+              </select>
+            </div>
+          </div>
+          <div class="p-4 sm:p-5 overflow-x-auto">
+            <table class="w-full text-left text-[15px] whitespace-nowrap">
+              <thead>
+                <tr class="bg-forest-50 border-b border-forest-100 text-forest-900">
+                  <th class="py-2.5 px-3">ID Transaksi</th>
+                  <th class="py-2.5 px-3">Waktu</th>
+                  <th class="py-2.5 px-3">Nama Santri</th>
+                  <th class="py-2.5 px-3">Nominal</th>
+                  <th class="py-2.5 px-3">Metode</th>
+                  <th class="py-2.5 px-3">Petugas</th>
+                  <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 px-3 text-right">Struk</th>
+                </tr>
+              </thead>
+              <tbody id="tableTopupBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ==================== SECTION: ADMIN (SUPER ADMIN) ==================== -->
+        <section id="section-admin" class="hidden bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
+          <div class="bg-forest-900 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-white">
+            <h2 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
+              <i class="fa-solid fa-user-shield text-amber-300"></i>
+              <span>Manajemen Admin</span>
+            </h2>
+          </div>
+          <div class="p-5 space-y-2 text-sm text-slate-600">
+            <div class="font-bold text-slate-900">Akun Super Admin Aktif</div>
+            <p>Kelola akun petugas dan hak akses tiap pesantren dari sini.</p>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION: PESANTREN (SUPER ADMIN) ==================== -->
+        <section id="section-pesantren" class="hidden bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
+          <div class="bg-forest-900 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-white">
+            <h2 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
+              <i class="fa-solid fa-mosque text-amber-300"></i>
+              <span>Data Pondok Pesantren</span>
+            </h2>
+          </div>
+          <div class="p-4 sm:p-5 overflow-x-auto">
+            <table class="w-full text-left text-[15px] whitespace-nowrap">
+              <thead>
+                <tr class="bg-forest-50 border-b border-forest-100 text-forest-900">
+                  <th class="py-2.5 px-3">ID</th>
+                  <th class="py-2.5 px-3">Nama Pesantren</th>
+                  <th class="py-2.5 px-3">Kode ID</th>
+                  <th class="py-2.5 px-3">No. HP Pengurus</th>
+                  <th class="py-2.5 px-3">Biaya Admin</th>
+                  <th class="py-2.5 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="tablePesantrenBody" class="divide-y divide-slate-100">
+                <tr><td colspan="6" class="py-6 text-center text-slate-400">Memuat data pesantren...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL RINCIAN TRANSAKSI HARI INI ==================== -->
+  <div id="modalTrxHariIni" onclick="if(event.target===this) closeTrxHariIniModal()" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="bg-forest-900 px-5 py-4 flex items-center justify-between text-white">
+        <div>
+          <h3 class="text-base font-extrabold flex items-center gap-2">
+            <i class="fa-solid fa-arrow-right-arrow-left text-amber-300"></i>
+            <span>Rincian Transaksi Hari Ini</span>
+          </h3>
+          <p id="modalTrxHariIniSubtitle" class="text-xs text-emerald-100/80 mt-0.5">-</p>
+        </div>
+        <button type="button" onclick="closeTrxHariIniModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+            <div class="text-emerald-700 font-semibold">Uang Masuk</div>
+            <div id="trxTodayMasuk" class="text-lg font-extrabold text-emerald-900 mt-1">Rp 0</div>
+            <div id="trxTodayMasukCount" class="text-xs text-emerald-700/80 mt-0.5">0 transaksi</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-rose-50 border border-rose-100">
+            <div class="text-rose-700 font-semibold">Uang Keluar</div>
+            <div id="trxTodayKeluar" class="text-lg font-extrabold text-rose-900 mt-1">Rp 0</div>
+            <div id="trxTodayKeluarCount" class="text-xs text-rose-700/80 mt-0.5">0 transaksi</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PEMBAGIAN BIAYA ADMIN ==================== -->
+  <div id="modalBiayaAdmin" onclick="if(event.target===this) closeBiayaAdminModal()" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="bg-forest-900 px-5 py-4 flex items-center justify-between text-white">
+        <div>
+          <h3 class="text-base font-extrabold flex items-center gap-2">
+            <i class="fa-solid fa-coins text-amber-300"></i>
+            <span>Pembagian Biaya Admin</span>
+          </h3>
+          <p id="biayaAdminModalCount" class="text-xs text-emerald-100/80 mt-0.5">0 transaksi biaya administrasi bulan ini</p>
+        </div>
+        <button type="button" onclick="closeBiayaAdminModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-sm">
+        <div class="p-3.5 rounded-2xl bg-forest-50 border border-forest-100 flex items-center justify-between">
+          <span class="font-bold text-forest-900">Total Terkumpul (Bulan Ini)</span>
+          <span id="biayaAdminModalTotal" class="text-base font-extrabold text-forest-950">Rp 0</span>
+        </div>
+        <div class="grid grid-cols-1 gap-2.5">
+          <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-between">
+            <div>
+              <div class="font-extrabold text-emerald-900">Pesantren</div>
+              <div class="text-xs text-emerald-700">Bagian 20%</div>
+            </div>
+            <div id="splitPesantren" class="text-sm font-extrabold text-emerald-950">Rp 0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-between">
+            <div>
+              <div class="font-extrabold text-blue-900">Pengurus</div>
+              <div class="text-xs text-blue-700">Bagian 50%</div>
+            </div>
+            <div id="splitPengurus" class="text-sm font-extrabold text-blue-950">Rp 0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-between">
+            <div>
+              <div class="font-extrabold text-amber-900">Developer</div>
+              <div class="text-xs text-amber-700">Bagian 30%</div>
+            </div>
+            <div id="splitDeveloper" class="text-sm font-extrabold text-amber-950">Rp 0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL STRUK 58MM ==================== -->
+  <div id="modalStrukAdmin" onclick="if(event.target===this) closeStrukAdminModal()" class="fixed inset-0 bg-black/65 z-50 hidden items-center justify-center p-4">
+    <div class="bg-[#045640] rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl p-3">
+      <div class="struk-modal-header px-2 pb-2.5 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2 text-xs font-extrabold tracking-wide">
+          <i class="fa-solid fa-receipt"></i>
+          <span>STRUK</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="unduhStrukPng()" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">
+            <i class="fa-solid fa-download text-[10px]"></i>
+            <span>Unduh PNG</span>
+          </button>
+          <button type="button" onclick="closeStrukAdminModal()" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+      </div>
+      <div class="max-h-[72vh] overflow-y-auto flex justify-center">
+        <div class="bg-white rounded-t-2xl overflow-hidden w-full max-w-[270px] shadow-md">
+          <div id="print-area" style="width:100%;padding:16px 14px 12px;">
+            <div class="text-center">
+              <img src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/logostruk.png" alt="Sangu SiPecil" crossorigin="anonymous" class="struk-logo-bw" />
+              <div style="font-size:8px;color:#475569;">Layanan Keuangan &amp; Tabungan SiPecil</div>
+              <div style="font-size:9px;font-weight:800;margin-top:1px;">PPS. NU Raden Keunyeup</div>
+            </div>
+            <hr class="struk-dash" />
+            <div class="text-center">
+              <div style="font-size:7.5px;color:#64748b;">Bukti Struk Resmi SiPecil</div>
+              <div id="strukAdminId" class="id-mono" style="font-size:9px;font-weight:700;margin-top:1px;">-</div>
+            </div>
+            <hr class="struk-dash" />
+            <div class="struk-row" style="font-size:8px;">
+              <div>
+                <div style="color:#64748b;font-size:7px;">Tanggal</div>
+                <strong id="strukAdminTanggal">-</strong>
+              </div>
+              <div style="text-align:right;">
+                <div style="color:#64748b;font-size:7px;">Kasir</div>
+                <strong id="strukAdminPetugas">Pengurus</strong>
+              </div>
+            </div>
+            <div class="struk-row" style="font-size:8px;margin-top:4px;">
+              <div>
+                <div style="color:#64748b;font-size:7px;">Waktu</div>
+                <strong id="strukAdminWaktu">-</strong>
+              </div>
+              <div style="text-align:right;">
+                <div style="color:#64748b;font-size:7px;">ID SiPecil</div>
+                <strong id="strukAdminNis" class="id-mono">-</strong>
+              </div>
+            </div>
+            <div class="text-center" style="margin-top:8px;">
+              <div style="font-size:7px;color:#64748b;">Nama Santri</div>
+              <div id="strukAdminNama" style="font-size:9.5px;font-weight:800;">-</div>
+            </div>
+            <hr class="struk-dash" />
+            <div class="text-center" style="margin-bottom:6px;">
+              <div style="font-size:7px;color:#64748b;">Jenis Transaksi</div>
+              <div id="strukAdminJenis" style="font-size:9.5px;font-weight:800;">-</div>
+            </div>
+            <div id="strukAdminDetailWrap">
+              <div class="struk-row" style="font-size:8px;">
+                <span style="color:#475569;">Metode Pembayaran</span>
+                <strong id="strukAdminMetode">Cash</strong>
+              </div>
+              <div class="struk-row" style="font-size:8px;">
+                <span style="color:#475569;">Nominal Pembayaran</span>
+                <strong id="strukAdminNominal">Rp 0</strong>
+              </div>
+              <div id="strukAdminRows" style="font-size:8px;"></div>
+            </div>
+            <hr class="struk-dash" />
+            <div class="struk-row" style="font-size:8px;">
+              <span style="color:#475569;">Saldo Awal</span>
+              <strong id="strukAdminSaldoAwal">Rp 0</strong>
+            </div>
+            <div class="struk-row" style="font-size:8px;">
+              <span style="color:#475569;">Nominal Transaksi</span>
+              <strong id="strukAdminNominalTrx">Rp 0</strong>
+            </div>
+            <div class="struk-row" style="font-size:8px;">
+              <span style="color:#475569;">Saldo Akhir</span>
+              <strong id="strukAdminSaldo">Rp 0</strong>
+            </div>
+            <hr class="struk-dash" />
+            <div class="text-center" style="margin-top:6px;">
+              <div style="font-size:7.5px;color:#475569;">Terima kasih telah mempercayai</div>
+              <div style="font-size:9px;font-weight:800;">Sangu SiPecil</div>
+            </div>
+          </div>
+          <div class="struk-zigzag"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL TAMBAH SANTRI ==================== -->
+  <div id="modalTambahSantri" onclick="if(event.target===this) closeTambahSantriModal()" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="bg-forest-900 px-5 py-4 flex items-center justify-between text-white shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold flex items-center gap-2">
+            <i class="fa-solid fa-user-plus text-amber-300"></i>
+            <span>Tambah Santri Baru</span>
+          </h3>
+          <p id="hintIdSipecilOtomatis" class="text-xs text-emerald-100/80 mt-0.5">ID SiPecil otomatis melanjutkan prefix pesantren aktif</p>
+        </div>
+        <button type="button" onclick="closeTambahSantriModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="formTambahSantri" onsubmit="submitTambahSantri(event)" class="p-6 space-y-3 text-sm overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">ID SiPecil</label>
+            <input type="text" id="addIdSipecil" required readonly class="w-full px-3.5 py-2.5 border border-forest-200 bg-forest-50/70 text-forest-950 font-extrabold id-mono rounded-xl focus:outline-none" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">PIN</label>
+            <input type="text" id="addPinSantri" required placeholder="Contoh: 1234" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Nama Lengkap</label>
+          <input type="text" id="addNamaSantri" required placeholder="Nama lengkap santri" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Kelas <span class="text-rose-600">*</span></label>
+            <input type="text" id="addKelasSantri" required placeholder="Contoh: 2 Mts" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">No. HP Wali Santri</label>
+            <input type="tel" id="addNoHpWali" placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Nama Ayah</label>
+            <input type="text" id="addNamaAyah" placeholder="Nama lengkap ayah" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Saldo Awal (Rp) <span class="text-rose-600">*</span></label>
+            <input type="number" id="addSaldoSantri" required min="0" value="0" placeholder="0" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Limit Harian (Rp)</label>
+            <input type="number" id="addLimitSantri" min="0" value="0" placeholder="0 = Unlimited" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Nama Ibu</label>
+            <input type="text" id="addNamaIbu" placeholder="Nama lengkap ibu" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Alamat Lengkap</label>
+          <textarea id="addAlamatLengkap" rows="2" placeholder="Kp./Desa, Kecamatan, Kabupaten" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600"></textarea>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Link Foto Profil</label>
+          <input type="url" id="addFotoUrl" placeholder="https://..." class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+        </div>
+        <div id="tambahSantriError" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeTambahSantriModal()" class="px-4 py-2 rounded-xl border font-bold cursor-pointer">Batal</button>
+          <button type="submit" id="btnSubmitTambahSantri" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold cursor-pointer">Simpan Santri</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL EDIT SANTRI ==================== -->
+  <div id="modalEditSantri" onclick="if(event.target===this) closeEditSantriModal()" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="bg-forest-900 px-5 py-4 flex items-center justify-between text-white shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold flex items-center gap-2">
+            <i class="fa-solid fa-pen-to-square text-amber-300"></i>
+            <span>Ubah Data Santri</span>
+          </h3>
+          <p class="text-xs text-emerald-100/80 mt-0.5">Perbarui profil, PIN, dan limit harian santri</p>
+        </div>
+        <button type="button" onclick="closeEditSantriModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="formEditSantri" onsubmit="submitEditSantri(event)" class="p-6 space-y-3 text-sm overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">ID SiPecil</label>
+            <input type="text" id="editIdSipecil" required readonly class="w-full px-3.5 py-2.5 border border-forest-200 bg-forest-50/70 text-forest-950 font-extrabold id-mono rounded-xl focus:outline-none" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">PIN</label>
+            <input type="text" id="editPinSantri" required placeholder="PIN" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Nama Lengkap</label>
+          <input type="text" id="editNamaSantri" required placeholder="Nama lengkap santri" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Kelas</label>
+            <input type="text" id="editKelasSantri" placeholder="Contoh: 2 Mts" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Status</label>
+            <select id="editStatusSantri" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600">
+              <option value="AKTIF">AKTIF</option>
+              <option value="NONAKTIF">NONAKTIF</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">No. HP Wali Santri</label>
+            <input type="tel" id="editNoHpWali" placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Limit Harian (Rp)</label>
+            <input type="number" id="editLimitSantri" min="0" value="0" placeholder="0 = Unlimited" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Nama Ayah</label>
+            <input type="text" id="editNamaAyah" placeholder="Nama lengkap ayah" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Nama Ibu</label>
+            <input type="text" id="editNamaIbu" placeholder="Nama lengkap ibu" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Alamat Lengkap</label>
+          <textarea id="editAlamatLengkap" rows="2" placeholder="Kp./Desa, Kecamatan, Kabupaten" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600"></textarea>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Link Foto Profil</label>
+          <input type="url" id="editFotoUrl" placeholder="https://..." class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+        </div>
+        <div id="editSantriError" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditSantriModal()" class="px-4 py-2 rounded-xl border font-bold cursor-pointer">Batal</button>
+          <button type="submit" id="btnSubmitEditSantri" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold cursor-pointer">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI AKSI SANTRI ==================== -->
+  <div id="modalKonfirmasiSantri" onclick="if(event.target===this) closeKonfirmasiSantriModal()" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl">
+      <div class="bg-forest-900 px-5 py-3.5 flex items-center justify-between text-white">
+        <h3 id="konfirmasiTitle" class="text-base font-extrabold flex items-center gap-2">
+          <i class="fa-solid fa-circle-question text-amber-300"></i>
+          <span>Konfirmasi</span>
+        </h3>
+        <button type="button" onclick="closeKonfirmasiSantriModal()" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark text-xs"></i></button>
+      </div>
+      <div class="p-6">
+        <div class="flex items-start gap-3">
+          <div id="konfirmasiIconWrap" class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <i id="konfirmasiIcon" class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <p id="konfirmasiMessage" class="text-sm text-slate-600 mt-0.5">-</p>
+        </div>
+        <div id="konfirmasiError" class="hidden mt-3 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
+        <div class="flex justify-end gap-2 mt-5">
+          <button type="button" onclick="closeKonfirmasiSantriModal()" class="px-4 py-2 rounded-xl border font-bold text-sm cursor-pointer">Batal</button>
+          <button type="button" id="btnKonfirmasiLanjut" onclick="executeKonfirmasiSantri()" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm cursor-pointer">Lanjutkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PROFIL ADMIN ==================== -->
+  <div id="modalAdmin" onclick="if(event.target===this) closeAdminModal()" class="fixed inset-0 bg-black/55 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="bg-forest-900 px-5 py-3.5 flex items-center justify-between text-white shrink-0">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-user-shield text-amber-300"></i>
+          <h3 id="modalAdminTitle" class="text-base font-extrabold">Profile Admin</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-emerald-200 text-[10px] font-extrabold tracking-wide">AKTIF</span>
+          <button type="button" onclick="closeAdminModal()" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-6 overflow-y-auto">
+        <!-- View Mode: Kartu Profil -->
+        <div id="adminProfileView">
+          <div class="flex flex-col items-center text-center pb-5 border-b border-slate-100 mb-4">
+            <div id="admProfileAvatarWrap" class="w-20 h-20 rounded-full bg-forest-50 border-[2.5px] border-forest-700 text-forest-900 flex items-center justify-center text-2xl font-extrabold overflow-hidden mb-2.5">
+              AD
+            </div>
+            <div id="admProfileNamaHeader" class="text-lg font-extrabold text-slate-900 leading-tight">-</div>
+            <div id="admProfileUserHeader" class="text-xs text-slate-500 font-semibold mt-0.5">@admin</div>
+          </div>
+
+          <div class="space-y-2.5 text-sm mb-5">
+            <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 bg-slate-50 border border-slate-100 rounded-xl">
+              <span class="text-slate-500 font-semibold">Nama Lengkap</span>
+              <span id="admProfileNamaVal" class="font-bold text-slate-900 text-right">-</span>
+            </div>
+            <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 bg-slate-50 border border-slate-100 rounded-xl">
+              <span class="text-slate-500 font-semibold">Username</span>
+              <span id="admProfileUserVal" class="font-bold text-slate-900 text-right id-mono">-</span>
+            </div>
+            <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 bg-slate-50 border border-slate-100 rounded-xl">
+              <span class="text-slate-500 font-semibold">Jabatan</span>
+              <span id="admProfileRoleVal" class="font-bold text-slate-900 text-right">Administrator</span>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <button type="button" onclick="toggleAdminEditMode(true)" class="w-full py-2.5 px-4 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 transition cursor-pointer">
+              <i class="fa-solid fa-pen-to-square"></i>
+              <span>Ubah Profil</span>
+            </button>
+            <button type="button" onclick="handleLogout(); closeAdminModal();" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-sm font-extrabold inline-flex items-center justify-center gap-2 transition cursor-pointer">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>Keluar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Edit Mode: Form Ubah Profil -->
+        <form id="adminProfileEditForm" onsubmit="submitAdminSettings(event)" class="hidden space-y-3 text-sm">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Nama Lengkap</label>
+            <input type="text" id="admNama" required placeholder="Nama Admin" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Username</label>
+            <input type="text" id="admUsername" required placeholder="Username" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">URL Foto Profil</label>
+            <input type="url" id="admFotoUrl" placeholder="https://..." class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-2">
+            <button type="button" onclick="toggleAdminEditMode(false)" class="px-4 py-2 rounded-xl border font-bold cursor-pointer">Kembali</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold cursor-pointer">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const SUPABASE_URL = 'https://ujembceuaapyizvjmfsp.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_wKTQDWmbcHq_KUydYVjcJg_JRkh_Jjs';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const STORAGE_KEYS = {
+      ADMIN_SESSION: 'sangu_pecil_admin_session_v1'
+    };
+
+    // URL Web App Google Apps Script untuk Backup Riwayat Transaksi
+    const GOOGLE_SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycby2CvMt0mWpzVlci0T03Bb06bDrlIa4Zo65AnSgPrygzOoWEInQo6AZVsHIXG9Tth-WJA/exec';
+
+    let activePesantrenFilter = 'ALL';
+    let toastTimer = null;
+    let pesantrenRowsCache = [];
+
+    const isSuperAdminUser = (userObj = currentUser) => {
+      const roleNorm = String(userObj?.role || '').trim().toUpperCase();
+      return roleNorm === 'SUPER_ADMIN' || roleNorm === 'SUPERADMIN';
+    };
+
+    window.hideToastNotif = () => {
+      const el = document.getElementById('toastNotif');
+      if (!el) return;
+      el.classList.add('hidden');
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+    };
+
+    window.showToastNotif = (message, title = 'Berhasil') => {
+      const el = document.getElementById('toastNotif');
+      const titleEl = document.getElementById('toastTitle');
+      const msgEl = document.getElementById('toastMessage');
+      if (!el || !titleEl || !msgEl) return;
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3600);
+    };
+
+    window.toggleAdminEditMode = (isEdit) => {
+      document.getElementById('adminProfileView').classList.toggle('hidden', isEdit);
+      document.getElementById('adminProfileEditForm').classList.toggle('hidden', !isEdit);
+      document.getElementById('modalAdminTitle').textContent = isEdit ? 'Ubah Profil Admin' : 'Profile Admin';
+    };
+
+    window.openAdminModal = () => {
+      const name = currentUser?.nama_lengkap || currentUser?.username || 'Admin';
+      const username = currentUser?.username || '-';
+      const role = isSuperAdminUser()
+        ? 'Super Admin'
+        : (currentUser?.role === 'ADMIN' ? 'Administrator' : (currentUser?.role || 'Administrator'));
+      const initials = name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'AD';
+
+      document.getElementById('admProfileNamaHeader').textContent = name;
+      document.getElementById('admProfileUserHeader').textContent = `Username: ${username}`;
+      document.getElementById('admProfileNamaVal').textContent = name;
+      document.getElementById('admProfileUserVal').textContent = username;
+      document.getElementById('admProfileRoleVal').textContent = role;
+
+      const avatarWrap = document.getElementById('admProfileAvatarWrap');
+      if (currentUser?.foto_url) {
+        avatarWrap.innerHTML = `<img src="${escapeHtml(currentUser.foto_url)}" alt="Admin" class="w-full h-full object-cover" onerror="this.parentElement.textContent='${escapeHtml(initials)}'" />`;
+      } else {
+        avatarWrap.textContent = initials;
+      }
+
+      document.getElementById('admNama').value = currentUser?.nama_lengkap || '';
+      document.getElementById('admUsername').value = currentUser?.username || '';
+      document.getElementById('admFotoUrl').value = currentUser?.foto_url || '';
+
+      window.toggleAdminEditMode(false);
+      const m = document.getElementById('modalAdmin');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+    window.closeAdminModal = () => {
+      const m = document.getElementById('modalAdmin');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    const normalizeJenisLabel = (jenis, catatan = '') => {
+      const raw = String(jenis || '').trim();
+      const up = raw.toUpperCase();
+      const cat = String(catatan || '').toLowerCase();
+      if (up.includes('ADMIN') || (up.includes('BAYAR') && cat.includes('biaya administrasi'))) return 'ADMIN BULANAN';
+      if (up.includes('BAYAR') || up.includes('LAIN')) return 'BAYAR LAINNYA';
+      if (up.includes('SETOR') || up.includes('TOP')) return 'SETOR TUNAI';
+      if (up.includes('TARIK')) return 'TARIK TUNAI';
+      return raw || 'TRANSAKSI';
+    };
+
+    const splitTanggalJam = (waktuStr) => {
+      const str = String(waktuStr || '').trim();
+      const match = str.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+      if (match) return { tanggal: match[1].trim(), waktu: match[2].trim() };
+      return { tanggal: str || '-', waktu: '-' };
+    };
+
+    const getJenisIconBoxHtml = (label) => {
+      if (label === 'ADMIN BULANAN') {
+        return '<div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-calendar-check text-sm"></i></div>';
+      }
+      if (label === 'BAYAR LAINNYA') {
+        return '<div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-money-bill-wave text-sm"></i></div>';
+      }
+      if (label === 'SETOR TUNAI') {
+        return '<div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0"><i class="fa-solid fa-circle-chevron-down text-base"></i></div>';
+      }
+      return '<div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-circle-chevron-up text-base"></i></div>';
+    };
+
+    const getJenisBadgeHtml = (label) => {
+      if (label === 'ADMIN BULANAN') {
+        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-xs font-extrabold tracking-wide">ADMIN BULANAN</span>';
+      }
+      if (label === 'SETOR TUNAI') {
+        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold tracking-wide">SETOR TUNAI</span>';
+      }
+      if (label === 'TARIK TUNAI') {
+        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold tracking-wide">TARIK TUNAI</span>';
+      }
+      return '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-xs font-extrabold tracking-wide">BAYAR LAINNYA</span>';
+    };
+
+    const parseRupiah = (v) =>
+      typeof v === 'number' && Number.isFinite(v)
+        ? Math.trunc(v)
+        : Number(String(v ?? '').replace(/[^0-9-]/g, '') || 0);
+
+    const formatRupiah = (v) => 'Rp ' + parseRupiah(v).toLocaleString('id-ID');
+    const formatLimitLabel = (limitHarian) => (parseRupiah(limitHarian) <= 0 ? 'Unlimited' : formatRupiah(limitHarian));
+
+    const formatTanggalWib = (isoStr) => {
+      if (!isoStr) return '-';
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return String(isoStr);
+      const tgl = d.toLocaleDateString('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+      const jam = d
+        .toLocaleTimeString('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        })
+        .replace(':', '.');
+      return `${tgl} (${jam} WIB)`;
+    };
+
+    const formatTanggalStruk = (isoStr) => {
+      if (!isoStr) return { tanggal: '-', waktu: '-' };
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return { tanggal: '-', waktu: '-' };
+      const hari = d.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long' });
+      const parts = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      }).formatToParts(d);
+      const day = parts.find((p) => p.type === 'day')?.value || '01';
+      const month = parts.find((p) => p.type === 'month')?.value || '01';
+      const year = parts.find((p) => p.type === 'year')?.value || '2026';
+      const jam = d
+        .toLocaleTimeString('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        })
+        .replace(':', '.');
+      return { tanggal: `${hari}, ${day}/${month}/${year}`, waktu: `${jam} WIB` };
+    };
+
+    const getJakartaDateKey = (isoStr) => {
+      const d = isoStr ? new Date(isoStr) : new Date();
+      if (Number.isNaN(d.getTime())) return '';
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(d);
+      const year = parts.find((p) => p.type === 'year')?.value || '';
+      const month = parts.find((p) => p.type === 'month')?.value || '';
+      const day = parts.find((p) => p.type === 'day')?.value || '';
+      return year && month && day ? `${year}-${month}-${day}` : '';
+    };
+
+    const getJakartaMonthKey = (isoStr) => {
+      const dateKey = getJakartaDateKey(isoStr);
+      return dateKey ? dateKey.slice(0, 7) : '';
+    };
+
+    const getGreetingThemeByWib = () => {
+      const hourStr = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        hour12: false
+      }).format(new Date());
+      const h = parseInt(hourStr, 10) || 0;
+
+      let greeting = 'Selamat malam';
+      let icon = 'fa-solid fa-moon';
+      if (h >= 4 && h < 11) {
+        greeting = 'Selamat pagi';
+        icon = 'fa-solid fa-cloud-sun';
+      } else if (h >= 11 && h < 15) {
+        greeting = 'Selamat siang';
+        icon = 'fa-solid fa-sun';
+      } else if (h >= 15 && h < 18) {
+        greeting = 'Selamat sore';
+        icon = 'fa-solid fa-cloud-sun';
+      }
+
+      return {
+        greeting,
+        icon,
+        bannerStyle:
+          'linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(120deg, #023d2e 0%, #045640 55%, #067054 100%)',
+        backgroundSize: '28px 28px, 28px 28px, 100% 100%',
+        borderColor: '#087a5b',
+        titleClass: 'text-2xl sm:text-3xl font-extrabold text-white tracking-tight',
+        subClass: 'text-[15px] text-emerald-100/85 mt-1',
+        badgeClass: 'inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200 bg-white/10 backdrop-blur-sm border border-white/15 px-3 py-1 rounded-full mb-2.5',
+        logoSrc: 'https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/gedungerka.png'
+      };
+    };
+
+    const getAdminPhotoUrl = (row = {}) =>
+      String(
+        row?.link_foto_profil ||
+        row?.foto_url ||
+        row?.avatar_url ||
+        ''
+      ).trim();
+
+    const getAdminSession = () => {
+      const raw =
+        localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) ||
+        sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) ||
+        localStorage.getItem('ssp_admin_session') ||
+        sessionStorage.getItem('ssp_admin_session');
+      if (!raw) return null;
+      try {
+        const parsed = JSON.parse(raw);
+        const user = parsed?.user || parsed;
+        const username = String(user?.username || user?.admin_username || '').trim().toLowerCase();
+        if (!username) return null;
+        return {
+          username,
+          nama_lengkap: user.nama_lengkap || user.nama_petugas || username,
+          role: String(user.role || 'ADMIN').toUpperCase(),
+          pesantren_id: String(user.pesantren_id || 'erka').trim().toLowerCase(),
+          nama_pesantren: user.nama_pesantren || '',
+          kode_id: user.kode_id || '',
+          no_hp_pengurus: user.no_hp_pengurus || '',
+          biaya_admin_bulanan: user.biaya_admin_bulanan ?? 0,
+          foto_url: getAdminPhotoUrl(user)
+        };
+      } catch (_) {
+        return null;
+      }
+    };
+
+    const setAdminSession = (userObj, remember = true) => {
+      const str = JSON.stringify({ user: userObj, loginAt: new Date().toISOString() });
+      if (remember) {
+        localStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, str);
+        sessionStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, str);
+        localStorage.setItem('ssp_admin_session', JSON.stringify(userObj));
+      } else {
+        sessionStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, str);
+        sessionStorage.setItem('ssp_admin_session', JSON.stringify(userObj));
+        localStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+        localStorage.removeItem('ssp_admin_session');
+      }
+    };
+
+    const clearAdminSession = () => {
+      localStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+      sessionStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+      localStorage.removeItem('ssp_admin_session');
+      sessionStorage.removeItem('ssp_admin_session');
+      sessionStorage.removeItem('ssp_superadmin_pesantren');
+    };
+
+    const renderPesantrenTable = (rows = []) => {
+      const tbody = document.getElementById('tablePesantrenBody');
+      if (!tbody) return;
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada data pesantren.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((p) => {
+        const aktif = p.aktif !== false;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 id-mono text-xs font-bold text-slate-700">${escapeHtml(p.id)}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(p.nama_pesantren || '-')}</td>
+            <td class="py-2.5 px-3 id-mono text-xs">${escapeHtml(p.kode_id || '-')}</td>
+            <td class="py-2.5 px-3 text-slate-600">${escapeHtml(p.no_hp_pengurus || '-')}</td>
+            <td class="py-2.5 px-3 font-semibold text-forest-700">${formatRupiah(p.biaya_admin_bulanan ?? 0)}</td>
+            <td class="py-2.5 px-3">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">
+                ${aktif ? 'AKTIF' : 'NONAKTIF'}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    const syncHeroSuperAdminControls = async () => {
+      const isSuperAdmin = isSuperAdminUser();
+      const addBtn = document.getElementById('heroAddSantriBtn');
+      const selectEl = document.getElementById('heroPesantrenFilter');
+
+      document.querySelectorAll('.super-admin-only').forEach((el) => {
+        el.classList.toggle('hidden', !isSuperAdmin);
+      });
+
+      if (addBtn) addBtn.classList.toggle('hidden', isSuperAdmin);
+      if (selectEl) selectEl.classList.toggle('hidden', !isSuperAdmin);
+      if (!isSuperAdmin) return;
+
+      try {
+        const { data } = await supabase
+          .from('pesantren')
+          .select('id, nama_pesantren, kode_id, no_hp_pengurus, biaya_admin_bulanan, aktif')
+          .order('nama_pesantren', { ascending: true });
+
+        pesantrenRowsCache = Array.isArray(data) ? data : [];
+        renderPesantrenTable(pesantrenRowsCache);
+
+        if (selectEl) {
+          const currentVal = activePesantrenFilter || 'ALL';
+          selectEl.innerHTML =
+            '<option value="ALL">Semua Pesantren</option>' +
+            pesantrenRowsCache
+              .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nama_pesantren)}</option>`)
+              .join('');
+          selectEl.value = [...selectEl.options].some((o) => o.value === currentVal) ? currentVal : 'ALL';
+        }
+      } catch (_) {
+        renderPesantrenTable(pesantrenRowsCache);
+      }
+    };
+
+    const initSuperAdminSelector = async () => {
+      if (isSuperAdminUser()) {
+        activePesantrenFilter = sessionStorage.getItem('ssp_superadmin_pesantren') || 'ALL';
+        await syncHeroSuperAdminControls();
+      } else {
+        activePesantrenFilter = currentUser?.pesantren_id || 'erka';
+        await syncHeroSuperAdminControls();
+      }
+    };
+
+    window.onChangeSuperAdminPesantren = async (val) => {
+      activePesantrenFilter = val || 'ALL';
+      sessionStorage.setItem('ssp_superadmin_pesantren', activePesantrenFilter);
+      const selectEl = document.getElementById('heroPesantrenFilter');
+      const selectedName = selectEl?.selectedOptions?.[0]?.textContent || '';
+      await syncSidebarPesantrenName(activePesantrenFilter, selectedName);
+      if (typeof window.refreshAllData === 'function') {
+        await window.refreshAllData();
+      } else {
+        renderAllViews();
+      }
+    };
+
+    let currentUser = null;
+    let jenisDonutInstance = null;
+    let flowChartInstance = null;
+    let currentFlowChartType = 'bar';
+    let lastRenderedTrxList = [];
+    let lastRenderedTopupList = [];
+    let lastTodayTrxList = [];
+    let lastBiayaAdminList = [];
+    let lastRenderedSantriList = [];
+    let pendingKonfirmasiAction = null;
+    let dbState = { santri: [], transaksi: [], topup: [] };
+
+    const escapeHtml = (s) =>
+      String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const showLoginView = () => {
+      currentUser = null;
+      const mainEl = document.getElementById('mainDashboard');
+      if (mainEl) mainEl.classList.add('hidden');
+      window.location.replace('login.html');
+    };
+
+    const getWibHour = () => {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        hour12: false
+      }).formatToParts(new Date());
+      const h = Number(parts.find((p) => p.type === 'hour')?.value ?? 7);
+      return Number.isFinite(h) ? h : 7;
+    };
+
+    const renderHeroTimeScene = (hour = getWibHour()) => {
+      const box = document.getElementById('heroTimeScene');
+      if (!box) return;
+
+      let mode = 'pagi';
+      if (hour >= 11 && hour < 15) mode = 'siang';
+      else if (hour >= 15 && hour < 18) mode = 'sore';
+      else if (hour >= 18 || hour < 4) mode = 'malam';
+
+      const clouds = `
+        <g class="scene-cloud-1" fill="#ffffff" fill-opacity="0.92">
+          <ellipse cx="78" cy="78" rx="28" ry="11" />
+          <circle cx="68" cy="71" r="12" />
+          <circle cx="86" cy="72" r="10" />
+        </g>
+        <g class="scene-cloud-2" fill="#ecfdf5" fill-opacity="0.85">
+          <ellipse cx="188" cy="56" rx="24" ry="9" />
+          <circle cx="180" cy="50" r="10" />
+          <circle cx="196" cy="52" r="8" />
+        </g>
+      `;
+
+      let skyBody = '';
+      if (mode === 'pagi') {
+        skyBody = `
+          <g class="scene-sun">
+            <circle cx="138" cy="64" r="24" fill="#fde047" fill-opacity="0.28" />
+            <circle cx="138" cy="64" r="16" fill="#facc15" />
+          </g>
+          ${clouds}
+        `;
+      } else if (mode === 'siang') {
+        skyBody = `
+          <g class="scene-sun">
+            <circle cx="145" cy="46" r="28" fill="#fef08a" fill-opacity="0.32" />
+            <circle cx="145" cy="46" r="19" fill="#eab308" />
+          </g>
+          ${clouds}
+        `;
+      } else if (mode === 'sore') {
+        skyBody = `
+          <g class="scene-sun">
+            <circle cx="142" cy="82" r="26" fill="#fb923c" fill-opacity="0.3" />
+            <circle cx="142" cy="82" r="17" fill="#f97316" />
+          </g>
+          ${clouds}
+        `;
+      } else {
+        skyBody = `
+          <g class="scene-moon">
+            <path d="M150 38a18 18 0 1 0 16 26 14 14 0 1 1-16-26z" fill="#fef08a" />
+          </g>
+          <circle cx="64" cy="40" r="2.2" fill="#fde68a" />
+          <circle cx="106" cy="30" r="1.7" fill="#ffffff" />
+          <circle cx="212" cy="36" r="2" fill="#fde68a" />
+          ${clouds}
+        `;
+      }
+
+      box.innerHTML = `
+        <svg viewBox="0 0 260 140" class="w-full h-full" aria-hidden="true">
+          ${skyBody}
+          <path d="M0 124 Q65 104 130 120 T260 116 L260 140 L0 140 Z" fill="#065f46" fill-opacity="0.45" />
+        </svg>
+      `;
+    };
+
+    const renderHeaderUser = () => {
+      const name = currentUser?.nama_lengkap || currentUser?.username || 'Admin';
+      const initials = name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'AD';
+      const theme = getGreetingThemeByWib();
+      const isSuperAdmin = isSuperAdminUser();
+
+      document.getElementById('headerUserName').textContent = name;
+      const roleEl = document.getElementById('headerUserRole');
+      if (roleEl) roleEl.textContent = isSuperAdmin ? 'Super Admin' : 'Administrator';
+
+      document.getElementById('greetingTitle').textContent = `${theme.greeting}, ${name}!`;
+      document.getElementById('greetingTitle').className = theme.titleClass;
+      document.getElementById('greetingSubtitle').className = theme.subClass;
+      document.getElementById('greetingDateBadge').className = theme.badgeClass;
+      document.getElementById('greetingIcon').className = theme.icon;
+
+      const hero = document.getElementById('heroBanner');
+      if (hero) {
+        hero.style.background = theme.bannerStyle;
+        hero.style.backgroundSize = theme.backgroundSize;
+        hero.style.borderColor = theme.borderColor;
+      }
+      const heroLogo = document.getElementById('heroLogoImg');
+      if (heroLogo) heroLogo.src = theme.logoSrc;
+
+      const wrap = document.getElementById('headerUserAvatarWrap');
+      if (currentUser?.foto_url) {
+        wrap.innerHTML = `<img src="${escapeHtml(currentUser.foto_url)}" alt="Admin" class="w-full h-full object-cover" onerror="this.parentElement.textContent='${escapeHtml(initials)}'" />`;
+      } else {
+        wrap.textContent = initials;
+      }
+
+      document.querySelectorAll('.super-admin-only').forEach((el) => {
+        el.classList.toggle('hidden', !isSuperAdmin);
+      });
+
+      const addBtn = document.getElementById('heroAddSantriBtn');
+      const selectEl = document.getElementById('heroPesantrenFilter');
+      if (addBtn) addBtn.classList.toggle('hidden', isSuperAdmin);
+      if (selectEl) selectEl.classList.toggle('hidden', !isSuperAdmin);
+
+      if (typeof renderHeroTimeScene === 'function') {
+        renderHeroTimeScene();
+      }
+    };
+
+    const syncAdminProfileFromDb = async (userObj) => {
+      return userObj;
+    };
+
+    const syncSidebarPesantrenName = async (pesantrenId, fallbackName = '') => {
+      const el = document.getElementById('sidebarNamaPesantren');
+      if (!el) return;
+
+      if (pesantrenId === 'ALL') {
+        el.textContent = 'Semua Pesantren';
+        return;
+      }
+
+      if (fallbackName) {
+        el.textContent = fallbackName;
+      }
+
+      try {
+        const { data } = await supabase
+          .from('pesantren')
+          .select('nama_pesantren')
+          .eq('id', pesantrenId)
+          .maybeSingle();
+
+        if (data?.nama_pesantren) {
+          el.textContent = data.nama_pesantren;
+        }
+      } catch (_) {
+        // pertahankan fallbackName jika gagal ambil
+      }
+    };
+
+    const enterDashboard = async (userObj) => {
+      currentUser = userObj;
+      document.getElementById('loginScreen')?.classList.add('hidden');
+      document.getElementById('mainDashboard')?.classList.remove('hidden');
+
+      const now = new Date();
+      const dateEl = document.getElementById('greetingDate');
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+      }
+
+      renderHeaderUser();
+      if (typeof initSuperAdminSelector === 'function') {
+        await initSuperAdminSelector();
+      }
+
+      const activeId = isSuperAdminUser()
+        ? (typeof activePesantrenFilter !== 'undefined' ? activePesantrenFilter : 'ALL')
+        : (currentUser?.pesantren_id || 'erka');
+
+      await syncSidebarPesantrenName(activeId, currentUser?.nama_pesantren);
+
+      if (typeof window.refreshAllData === 'function') {
+        window.refreshAllData();
+      }
+    };
+
+    window.handleLogout = () => {
+      clearAdminSession();
+      showLoginView();
+    };
+
+    window.refreshAllData = async () => {
+      const icon = document.getElementById('refreshIcon');
+      if (icon) icon.classList.add('fa-spin');
+      try {
+        const todayStartWib = `${getJakartaDateKey()}T00:00:00+07:00`;
+        const monthStartWib = `${getJakartaMonthKey()}-01T00:00:00+07:00`;
+
+        const [
+          rpcSantriRes,
+          trxRes,
+          trxTodayRes,
+          trxAdminMonthRes,
+          topupRes
+        ] = await Promise.all([
+          supabase.rpc('rpc_admin_list_santri'),
+          supabase.rpc('rpc_admin_list_transaksi', { p_limit: 500, p_since: null }),
+          supabase.rpc('rpc_admin_list_transaksi', { p_limit: 500, p_since: todayStartWib }),
+          supabase.rpc('rpc_admin_list_transaksi', { p_limit: 1000, p_since: monthStartWib }),
+          supabase.rpc('rpc_admin_list_topup', { p_limit: 200 })
+        ]);
+
+        if (rpcSantriRes.error) throw rpcSantriRes.error;
+        if (trxRes.error) throw trxRes.error;
+        if (topupRes.error) throw topupRes.error;
+
+        const sourceSantri = Array.isArray(rpcSantriRes.data) ? rpcSantriRes.data : [];
+        const detailMap = new Map(
+          sourceSantri.map((d) => [String(d.id_sipecil || '').trim().toUpperCase(), d])
+        );
+        const rpcPinMap = detailMap;
+
+        const santri = sourceSantri.map((s) => {
+          const id = String(s.id_sipecil || '').trim().toUpperCase();
+          const det = detailMap.get(id) || {};
+          const rpcRow = rpcPinMap.get(id) || {};
+          const limitHarian = parseRupiah(s.limit_harian ?? rpcRow.limit_harian ?? det.limit_harian);
+          const saldo = parseRupiah(s.total_saldo ?? rpcRow.total_saldo ?? det.total_saldo ?? s.saldo);
+          const rawSisaLimit = parseRupiah(s.sisa_limit ?? rpcRow.sisa_limit ?? det.sisa_limit ?? saldo);
+          const sisaLimit = limitHarian > 0 ? Math.min(rawSisaLimit, limitHarian) : saldo;
+          return {
+            id_sipecil: id,
+            pesantren_id: String(s.pesantren_id || rpcRow.pesantren_id || det.pesantren_id || 'erka').toLowerCase(),
+            nama: s.nama_lengkap || rpcRow.nama_lengkap || det.nama_lengkap || '-',
+            kelas: s.kelas_sekolah || rpcRow.kelas_sekolah || det.kelas_sekolah || '-',
+            pin: String(s.pin || rpcRow.pin || det.pin || '-'),
+            limit_harian: limitHarian,
+            sisa_limit: sisaLimit,
+            saldo,
+            status: String(s.status || rpcRow.status || det.status || 'AKTIF').toUpperCase(),
+            no_hp_wali: s.no_hp_wali || rpcRow.no_hp_wali || det.no_hp_wali || '',
+            nama_ayah: s.nama_ayah || rpcRow.nama_ayah || det.nama_ayah || '',
+            nama_ibu: s.nama_ibu || rpcRow.nama_ibu || det.nama_ibu || '',
+            alamat_lengkap: s.alamat_lengkap || rpcRow.alamat_lengkap || det.alamat_lengkap || '',
+            foto_url: s.foto_url || rpcRow.foto_url || det.foto_url || ''
+          };
+        });
+
+        const santriNameMap = new Map(santri.map((s) => [s.id_sipecil, s.nama]));
+
+        const mapTrxRow = (t) => {
+          const idSantri = String(t.id_sipecil || '').trim().toUpperCase();
+          const iso = t.waktu_transaksi || t.created_at || '';
+          const strukSplit = formatTanggalStruk(iso);
+          return {
+            id_trx: t.id_transaksi || t.id || '-',
+            pesantren_id: String(t.pesantren_id || 'erka').toLowerCase(),
+            waktu: formatTanggalWib(iso),
+            struk_tanggal: strukSplit.tanggal,
+            struk_waktu: strukSplit.waktu,
+            date_key: getJakartaDateKey(iso),
+            month_key: getJakartaMonthKey(iso),
+            nis: idSantri,
+            nama: t.nama_santri || santriNameMap.get(idSantri) || idSantri || '-',
+            jenis: t.jenis_transaksi || t.jenis || 'TRANSAKSI',
+            nominal: parseRupiah(t.nominal_transaksi ?? t.nominal),
+            metode: t.metode_pembayaran || t.metode || 'Cash',
+            petugas: t.petugas || t.kasir || 'Pengurus',
+            catatan: t.keterangan || t.catatan || '',
+            saldo_awal: parseRupiah(t.saldo_sebelum ?? t.saldo_awal),
+            saldo_akhir: parseRupiah(t.saldo_sesudah ?? t.saldo_akhir)
+          };
+        };
+
+        const trxMap = new Map();
+        [...(trxRes.data || []), ...(trxTodayRes.data || []), ...(trxAdminMonthRes.data || [])].forEach((row) => {
+          const mapped = mapTrxRow(row);
+          const key = mapped.id_trx && mapped.id_trx !== '-'
+            ? mapped.id_trx
+            : `${mapped.nis}|${mapped.date_key}|${mapped.jenis}|${mapped.nominal}`;
+          if (!trxMap.has(key)) trxMap.set(key, mapped);
+        });
+        const transaksi = [...trxMap.values()];
+
+        const topup = (topupRes.data || []).map((tp) => {
+          const idSantri = String(tp.id_sipecil || '').trim().toUpperCase();
+          const iso = tp.waktu_topup || tp.created_at || '';
+          const strukSplit = formatTanggalStruk(iso);
+          return {
+            id_topup: tp.id_topup || tp.id || '-',
+            pesantren_id: String(tp.pesantren_id || 'erka').toLowerCase(),
+            waktu: formatTanggalWib(iso),
+            struk_tanggal: strukSplit.tanggal,
+            struk_waktu: strukSplit.waktu,
+            nis: idSantri,
+            nama: tp.nama_santri || santriNameMap.get(idSantri) || idSantri || '-',
+            nominal: parseRupiah(tp.nominal_topup ?? tp.nominal),
+            metode: tp.metode_pembayaran || tp.metode || 'Cash',
+            petugas: tp.petugas || tp.kasir || 'Pengurus',
+            status: tp.status || 'DISETUJUI',
+            saldo_akhir: parseRupiah(tp.saldo_akhir ?? santri.find((s) => s.id_sipecil === idSantri)?.saldo ?? 0)
+          };
+        });
+
+        dbState = { santri, transaksi, topup };
+
+        const filterKelasEl = document.getElementById('filterKelas');
+        const filterKelasTrxEl = document.getElementById('filterKelasTrx');
+        const filterKelasTopupEl = document.getElementById('filterKelasTopup');
+        const activeFilterId = isSuperAdminUser()
+          ? (activePesantrenFilter || 'ALL')
+          : (currentUser?.pesantren_id || 'erka');
+
+        const scopedSantri = activeFilterId === 'ALL'
+          ? santri
+          : santri.filter((s) => String(s.pesantren_id || '').trim().toLowerCase() === String(activeFilterId).toLowerCase());
+
+        const kelasList = [...new Set(scopedSantri.map((s) => s.kelas).filter((k) => k && k !== '-'))].sort();
+        const kelasOptionsHtml = '<option value="ALL">Semua Kelas</option>' +
+          kelasList.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+
+        [filterKelasEl, filterKelasTrxEl, filterKelasTopupEl].forEach((el) => {
+          if (!el) return;
+          const prev = el.value || 'ALL';
+          el.innerHTML = kelasOptionsHtml;
+          el.value = kelasList.includes(prev) ? prev : 'ALL';
+        });
+
+        renderAllViews();
+      } catch (err) {
+        console.error('Gagal memuat data panel:', err);
+      } finally {
+        if (icon) icon.classList.remove('fa-spin');
+      }
+    };
+
+    window.toggleSidebar = (forceClose = false) => {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebarBackdrop');
+      if (!sb || !bd) return;
+      const shouldHide = forceClose ? true : !sb.classList.contains('-translate-x-full');
+      sb.classList.toggle('-translate-x-full', shouldHide);
+      bd.classList.toggle('hidden', shouldHide);
+    };
+
+    window.switchSection = (sec) => {
+      const titles = {
+        dashboard: 'Beranda',
+        santri: 'Data Santri',
+        transaksi: 'Riwayat Transaksi',
+        topup: 'Setor Tunai',
+        admin: 'Manajemen Admin',
+        pesantren: 'Data Pondok Pesantren'
+      };
+      const titleEl = document.getElementById('topbarTitle');
+      if (titleEl) titleEl.textContent = titles[sec] || 'Beranda';
+
+      ['dashboard', 'santri', 'transaksi', 'topup', 'admin', 'pesantren'].forEach((name) => {
+        const el = document.getElementById(`section-${name}`);
+        if (el) el.classList.toggle('hidden', name !== sec);
+      });
+
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        const active = btn.getAttribute('data-nav') === sec;
+        btn.className = active
+          ? 'nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-forest-100 text-forest-950 font-bold shadow-sm transition cursor-pointer'
+          : 'nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-forest-100/80 hover:bg-forest-800/70 hover:text-white font-medium transition cursor-pointer';
+      });
+
+      if (window.innerWidth < 1024) {
+        window.toggleSidebar(true);
+      }
+    };
+
+    window.setFlowChartType = (type) => {
+      currentFlowChartType = type === 'line' ? 'line' : 'bar';
+      const btnBar = document.getElementById('btnChartBar');
+      const btnLine = document.getElementById('btnChartLine');
+      if (btnBar && btnLine) {
+        btnBar.className = 'px-3 py-1 rounded-lg cursor-pointer transition ' + (currentFlowChartType === 'bar' ? 'bg-forest-900 text-white' : 'text-slate-600 hover:text-slate-900');
+        btnLine.className = 'px-3 py-1 rounded-lg cursor-pointer transition ' + (currentFlowChartType === 'line' ? 'bg-forest-900 text-white' : 'text-slate-600 hover:text-slate-900');
+      }
+      renderAllViews();
+    };
+
+    const getDateKeyDaysAgo = (daysAgo) => {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      return getJakartaDateKey(d.toISOString());
+    };
+
+    const renderFlowChart = (trxList) => {
+      const ctxFlow = document.getElementById('flowTrendChart')?.getContext('2d');
+      if (!ctxFlow) return;
+
+      const byDate = new Map();
+      trxList.forEach((t) => {
+        const key = t.date_key || 'Lainnya';
+        if (!byDate.has(key)) byDate.set(key, { masuk: 0, keluar: 0 });
+        const bucket = byDate.get(key);
+        const isMasuk = normalizeJenisLabel(t.jenis, t.catatan) === 'SETOR TUNAI';
+        if (isMasuk) bucket.masuk += t.nominal;
+        else bucket.keluar += t.nominal;
+      });
+
+      const sortedKeys = [...byDate.keys()].sort();
+      const labels = sortedKeys.length
+        ? sortedKeys.map((k) => {
+            const parts = k.split('-');
+            return parts.length === 3 ? `${parts[2]}/${parts[1]}` : k;
+          })
+        : ['Kosong'];
+      const dataMasuk = sortedKeys.length ? sortedKeys.map((k) => byDate.get(k).masuk) : [0];
+      const dataKeluar = sortedKeys.length ? sortedKeys.map((k) => byDate.get(k).keluar) : [0];
+
+      if (flowChartInstance) flowChartInstance.destroy();
+      const isLine = currentFlowChartType === 'line';
+      flowChartInstance = new Chart(ctxFlow, {
+        type: currentFlowChartType,
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Uang Masuk',
+              data: dataMasuk,
+              backgroundColor: isLine ? 'rgba(6, 112, 84, 0.15)' : '#067054',
+              borderColor: '#067054',
+              borderWidth: isLine ? 2.5 : 0,
+              borderRadius: isLine ? 0 : 6,
+              tension: 0.35,
+              fill: isLine
+            },
+            {
+              label: 'Uang Keluar',
+              data: dataKeluar,
+              backgroundColor: isLine ? 'rgba(225, 29, 72, 0.12)' : '#e11d48',
+              borderColor: '#e11d48',
+              borderWidth: isLine ? 2.5 : 0,
+              borderRadius: isLine ? 0 : 6,
+              tension: 0.35,
+              fill: isLine
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'top' } },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: (val) => 'Rp ' + Number(val || 0).toLocaleString('id-ID')
+              }
+            }
+          }
+        }
+      });
+    };
+
+    window.renderAllViews = () => {
+      const q = (document.getElementById('globalSearch')?.value || '').toLowerCase().trim();
+      const fKelas = document.getElementById('filterKelas')?.value || 'ALL';
+      const fKelasTrx = document.getElementById('filterKelasTrx')?.value || 'ALL';
+      const fKelasTopup = document.getElementById('filterKelasTopup')?.value || 'ALL';
+      const periode = document.getElementById('berandaPeriodeFilter')?.value || 'today';
+      const todayKey = getJakartaDateKey();
+      const currentMonthKey = getJakartaMonthKey();
+
+      const matchPesantren = (item) =>
+        activePesantrenFilter === 'ALL' || !item.pesantren_id || item.pesantren_id === activePesantrenFilter;
+
+      const santriMap = new Map(dbState.santri.map((s) => [s.id_sipecil, s]));
+
+      const santri = dbState.santri.filter((s) => {
+        if (!matchPesantren(s)) return false;
+        if (fKelas !== 'ALL' && s.kelas !== fKelas) return false;
+        if (!q) return true;
+        return JSON.stringify(s).toLowerCase().includes(q);
+      });
+
+      const trx = dbState.transaksi.filter((t) => {
+        if (!matchPesantren(t)) return false;
+        const s = santriMap.get(t.nis);
+        if (fKelasTrx !== 'ALL' && s?.kelas !== fKelasTrx) return false;
+        if (!q) return true;
+        return JSON.stringify(t).toLowerCase().includes(q);
+      });
+
+      const topup = dbState.topup.filter((tp) => {
+        if (!matchPesantren(tp)) return false;
+        const s = santriMap.get(tp.nis);
+        if (fKelasTopup !== 'ALL' && s?.kelas !== fKelasTopup) return false;
+        if (!q) return true;
+        return JSON.stringify(tp).toLowerCase().includes(q);
+      });
+
+      const periodeLabels = {
+        today: 'Hari Ini',
+        '7d': '7 Hari Terakhir',
+        '30d': '30 Hari Terakhir',
+        all: 'Semua Waktu'
+      };
+      const trxBeranda = trx.filter((t) => {
+        if (periode === 'all') return true;
+        if (periode === 'today') return t.date_key === todayKey;
+        const days = periode === '7d' ? 6 : 29;
+        return t.date_key >= getDateKeyDaysAgo(days) && t.date_key <= todayKey;
+      });
+
+      lastRenderedTrxList = trx;
+      lastRenderedTopupList = topup;
+      lastRenderedSantriList = santri;
+
+      const totalSaldo = santri.reduce((a, s) => a + s.saldo, 0);
+      const trxHariIniList = trx.filter((t) => t.date_key === todayKey);
+      const trxHariIniCount = trxHariIniList.length;
+      const trxHariIniVolume = trxHariIniList.reduce((a, t) => a + t.nominal, 0);
+
+      document.getElementById('dashTrxHeading').textContent = `Aktivitas Transaksi (${periodeLabels[periode] || 'Hari Ini'})`;
+
+      const biayaAdminList = trx.filter((t) => {
+        if (t.month_key !== currentMonthKey) return false;
+        const jenisLabel = normalizeJenisLabel(t.jenis, t.catatan);
+        const catatanLower = String(t.catatan || '').toLowerCase();
+        return jenisLabel === 'ADMIN BULANAN' || (jenisLabel === 'BAYAR LAINNYA' && catatanLower.includes('biaya administrasi'));
+      });
+      const totalBiayaAdmin = biayaAdminList.reduce((a, t) => a + t.nominal, 0);
+
+      lastTodayTrxList = trxHariIniList;
+      lastBiayaAdminList = biayaAdminList;
+
+      const pendingTopup = topup.filter((tp) => ['MENUNGGU', 'PROSES'].includes(String(tp.status || '').toUpperCase()));
+
+      document.getElementById('kpiTotalSaldo').textContent = formatRupiah(totalSaldo);
+      document.getElementById('kpiTrxHariIni').textContent = `(${trxHariIniCount}) ${formatRupiah(trxHariIniVolume)}`;
+      document.getElementById('kpiBiayaAdmin').textContent = formatRupiah(totalBiayaAdmin);
+      document.getElementById('kpiBiayaAdminCount').textContent = `${biayaAdminList.length} transaksi bulan ini`;
+      document.getElementById('kpiJumlahSantri').textContent = `${santri.length} Santri`;
+
+      const badge = document.getElementById('badgePendingTopup');
+      badge.textContent = pendingTopup.length;
+      badge.classList.toggle('hidden', pendingTopup.length === 0);
+
+      const trxListHtml =
+        trxBeranda.map((t) => {
+          const origIdx = trx.indexOf(t);
+          const jenisLabel = normalizeJenisLabel(t.jenis, t.catatan);
+          const isMasuk = jenisLabel === 'SETOR TUNAI';
+          const ketHtml = t.catatan
+            ? `<div class="text-xs text-slate-500 mt-0.5"><em class="italic">Keterangan:</em> (${escapeHtml(t.catatan)})</div>`
+            : '';
+          return `
+            <div class="py-3 flex items-center justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                ${getJenisIconBoxHtml(jenisLabel)}
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-extrabold text-slate-900 text-sm truncate">${escapeHtml(t.nama)}</span>
+                    ${getJenisBadgeHtml(jenisLabel)}
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(t.waktu)}</div>
+                  ${ketHtml}
+                </div>
+              </div>
+              <div class="text-right shrink-0 flex flex-col items-end gap-1.5">
+                <div class="font-extrabold text-slate-900 text-sm">${isMasuk ? '+' : '-'}${formatRupiah(t.nominal)}</div>
+                <button type="button" onclick="bukaStrukTransaksiByIndex(${origIdx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-forest-50 hover:bg-forest-100 border border-forest-200/80 text-forest-800 text-xs font-bold cursor-pointer transition">
+                  <i class="fa-solid fa-receipt text-[10px]"></i>
+                  <span>Lihat Struk</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('') || `<div class="py-8 text-center text-slate-400">Belum ada aktivitas transaksi pada periode ${escapeHtml(periodeLabels[periode] || 'Hari Ini')}.</div>`;
+
+      document.getElementById('dashAllTrxList').innerHTML = trxListHtml;
+
+      document.getElementById('tableSantriBody').innerHTML = santri.map((s, i) => {
+        const isAktif = String(s.status || '').toUpperCase() === 'AKTIF';
+        return `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-3 font-semibold">${escapeHtml(s.id_sipecil)}</td>
+          <td class="py-3 px-3 font-bold">${escapeHtml(s.nama)}</td>
+          <td class="py-3 px-3">${escapeHtml(s.kelas || '-')}</td>
+          <td class="py-3 px-3 text-slate-700 font-semibold">${escapeHtml(s.pin || '-')}</td>
+          <td class="py-3 px-3">${escapeHtml(formatLimitLabel(s.limit_harian))}</td>
+          <td class="py-3 px-3 font-semibold text-blue-700">${s.limit_harian <= 0 ? 'Unlimited' : formatRupiah(s.sisa_limit)}</td>
+          <td class="py-3 px-3 font-bold text-forest-700">${formatRupiah(s.saldo)}</td>
+          <td class="py-3 px-3">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none" title="${isAktif ? 'Klik untuk nonaktifkan' : 'Klik untuk aktifkan'}">
+              <input
+                type="checkbox"
+                class="sr-only peer"
+                ${isAktif ? 'checked' : ''}
+                onchange="toggleStatusSantri(${i}, this)"
+              />
+              <div class="relative w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:bg-emerald-600 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:border-slate-300 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5 peer-checked:after:border-white"></div>
+              <span class="text-xs font-bold ${isAktif ? 'text-emerald-700' : 'text-slate-500'}">${isAktif ? 'AKTIF' : 'NONAKTIF'}</span>
+            </label>
+          </td>
+          <td class="py-3 px-3 text-right">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" onclick="openEditSantriModal(${i})" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-forest-800 text-xs font-bold cursor-pointer">
+                <i class="fa-solid fa-pen-to-square mr-1"></i>Ubah
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+      }).join('');
+
+      document.getElementById('tableTrxBody').innerHTML = trx.map((t, i) => {
+        const jenisLabel = normalizeJenisLabel(t.jenis, t.catatan);
+        const isMasuk = jenisLabel === 'SETOR TUNAI';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 id-mono text-xs text-slate-700">${escapeHtml(t.id_trx)}</td>
+            <td class="py-2.5 px-3 text-slate-500">${escapeHtml(t.waktu)}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(t.nama)}</td>
+            <td class="py-2.5 px-3">${getJenisBadgeHtml(jenisLabel)}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${isMasuk ? '+' : '-'}${formatRupiah(t.nominal)}</td>
+            <td class="py-2.5 px-3 text-slate-600 max-w-[260px] truncate" title="${escapeHtml(t.catatan || '-')}">${escapeHtml(t.catatan || '-')}</td>
+            <td class="py-2.5 px-3 text-right no-print">
+              <button type="button" onclick="bukaStrukTransaksiByIndex(${i})" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-forest-800 text-xs font-bold cursor-pointer">
+                Struk
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada riwayat transaksi.</td></tr>';
+
+      document.getElementById('tableTopupBody').innerHTML = topup.map((tp, i) => {
+        const rawStatus = String(tp.status || '').trim().toUpperCase();
+        const isBerhasil = rawStatus === 'DISETUJUI' || rawStatus === 'BERHASIL' || rawStatus === 'SELESAI';
+        const statusLabel = isBerhasil ? 'BERHASIL' : (rawStatus || 'MENUNGGU');
+        const statusClass = isBerhasil
+          ? 'bg-emerald-100 text-emerald-800'
+          : (rawStatus === 'DITOLAK' || rawStatus === 'GAGAL'
+            ? 'bg-rose-100 text-rose-700'
+            : 'bg-amber-50 text-amber-700');
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 id-mono text-xs text-slate-700">${escapeHtml(tp.id_topup)}</td>
+            <td class="py-2.5 px-3 text-slate-500">${escapeHtml(tp.waktu)}</td>
+            <td class="py-2.5 px-3 font-bold">${escapeHtml(tp.nama)}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${formatRupiah(tp.nominal)}</td>
+            <td class="py-2.5 px-3">${escapeHtml(tp.metode)}</td>
+            <td class="py-2.5 px-3 text-slate-700">${escapeHtml(tp.petugas || '-')}</td>
+            <td class="py-2.5 px-3"><span class="px-2.5 py-0.5 rounded-full ${statusClass} text-xs font-bold">${escapeHtml(statusLabel)}</span></td>
+            <td class="py-2.5 px-3 text-right">
+              <button type="button" onclick="bukaStrukTopupByIndex(${i})" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-forest-800 text-xs font-bold cursor-pointer">
+                Struk
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="8" class="py-6 text-center text-slate-400">Belum ada pengajuan setor tunai.</td></tr>';
+
+      renderFlowChart(trxBeranda);
+      renderDonutChart(trxBeranda);
+    };
+
+    const renderDonutChart = (trx) => {
+      const counts = {};
+      trx.forEach((t) => {
+        const key = normalizeJenisLabel(t.jenis, t.catatan);
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      const labels = Object.keys(counts);
+      const values = labels.map((k) => counts[k]);
+      const colorMap = {
+        'SETOR TUNAI': '#165843',
+        'BAYAR LAINNYA': '#2563eb',
+        'TARIK TUNAI': '#e11d48',
+        'ADMIN BULANAN': '#7c3aed'
+      };
+      const bgColors = labels.map((l) => colorMap[l] || '#64748b');
+
+      const ctxDonut = document.getElementById('jenisDonutChart').getContext('2d');
+      if (jenisDonutInstance) jenisDonutInstance.destroy();
+      jenisDonutInstance = new Chart(ctxDonut, {
+        type: 'doughnut',
+        data: {
+          labels: labels.length ? labels : ['Kosong'],
+          datasets: [{ data: values.length ? values : [1], backgroundColor: labels.length ? bgColors : ['#e2e8f0'], borderWidth: 0 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '72%',
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      document.getElementById('jenisLegendList').innerHTML = labels.length
+        ? labels.map((lbl, idx) => `
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${bgColors[idx]}"></span>
+                <span class="text-slate-600">${escapeHtml(lbl)}</span>
+              </div>
+              <strong class="text-slate-900">${counts[lbl]}</strong>
+            </div>
+          `).join('')
+        : `<div class="text-slate-400 text-center">Belum ada transaksi</div>`;
+    };
+
+    window.openTrxHariIniModal = () => {
+      const list = lastTodayTrxList || [];
+      const masukList = list.filter((t) => normalizeJenisLabel(t.jenis, t.catatan) === 'SETOR TUNAI');
+      const keluarList = list.filter((t) => normalizeJenisLabel(t.jenis, t.catatan) !== 'SETOR TUNAI');
+      const totalMasuk = masukList.reduce((a, t) => a + t.nominal, 0);
+      const totalKeluar = keluarList.reduce((a, t) => a + t.nominal, 0);
+
+      document.getElementById('modalTrxHariIniSubtitle').textContent = `${list.length} transaksi tercatat hari ini`;
+      document.getElementById('trxTodayMasuk').textContent = formatRupiah(totalMasuk);
+      document.getElementById('trxTodayMasukCount').textContent = `${masukList.length} transaksi`;
+      document.getElementById('trxTodayKeluar').textContent = formatRupiah(totalKeluar);
+      document.getElementById('trxTodayKeluarCount').textContent = `${keluarList.length} transaksi`;
+
+      const m = document.getElementById('modalTrxHariIni');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
+    window.closeTrxHariIniModal = () => {
+      const m = document.getElementById('modalTrxHariIni');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    window.openBiayaAdminModal = () => {
+      const list = lastBiayaAdminList || [];
+      const total = list.reduce((a, t) => a + t.nominal, 0);
+      const pesantren = Math.round(total * 0.20);
+      const pengurus = Math.round(total * 0.50);
+      const developer = total - pesantren - pengurus;
+
+      document.getElementById('biayaAdminModalCount').textContent = `${list.length} transaksi biaya administrasi bulan ini`;
+      document.getElementById('biayaAdminModalTotal').textContent = formatRupiah(total);
+      document.getElementById('splitPesantren').textContent = formatRupiah(pesantren);
+      document.getElementById('splitPengurus').textContent = formatRupiah(pengurus);
+      document.getElementById('splitDeveloper').textContent = formatRupiah(developer);
+
+      const m = document.getElementById('modalBiayaAdmin');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
+    window.closeBiayaAdminModal = () => {
+      const m = document.getElementById('modalBiayaAdmin');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    const getNextNurkId = () => {
+      const targetPesantren = isSuperAdminUser()
+        ? (activePesantrenFilter && activePesantrenFilter !== 'ALL' ? activePesantrenFilter : 'erka')
+        : (currentUser?.pesantren_id || 'erka');
+
+      const rawPrefix = (currentUser?.kode_id || (targetPesantren === 'alinshof' ? 'ALIN' : 'NURK'))
+        .toString()
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, '') || 'NURK';
+
+      const escapedPrefix = rawPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`^${escapedPrefix}(\\d+)$`);
+
+      let maxNum = 0;
+      (dbState.santri || []).forEach((s) => {
+        const sPesantren = String(s.pesantren_id || '').trim().toLowerCase();
+        if (sPesantren && sPesantren !== String(targetPesantren).toLowerCase()) return;
+
+        const match = String(s.id_sipecil || '').toUpperCase().match(regex);
+        if (match) {
+          const n = parseInt(match[1], 10);
+          if (Number.isFinite(n) && n > maxNum) maxNum = n;
+        }
+      });
+
+      return rawPrefix + String(maxNum + 1).padStart(3, '0');
+    };
+
+    window.openTambahSantriModal = () => {
+      if (typeof window.switchSection === 'function') {
+        window.switchSection('santri');
+      }
+      document.getElementById('formTambahSantri').reset();
+      document.getElementById('tambahSantriError').classList.add('hidden');
+      const nextId = getNextNurkId();
+      document.getElementById('addIdSipecil').value = nextId;
+      const prefixHint = nextId.replace(/\d+$/, '') || 'NURK';
+      const hintEl = document.getElementById('hintIdSipecilOtomatis');
+      if (hintEl) hintEl.textContent = `ID SiPecil otomatis melanjutkan ${prefixHint} terakhir`;
+      document.getElementById('addLimitSantri').value = 0;
+      document.getElementById('addSaldoSantri').value = 0;
+      const m = document.getElementById('modalTambahSantri');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
+    window.closeTambahSantriModal = () => {
+      const m = document.getElementById('modalTambahSantri');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    const getWritePesantrenId = () => {
+      if (isSuperAdminUser()) {
+        return activePesantrenFilter && activePesantrenFilter !== 'ALL'
+          ? activePesantrenFilter
+          : (currentUser?.pesantren_id || 'erka');
+      }
+      return currentUser?.pesantren_id || 'erka';
+    };
+
+    window.submitTambahSantri = async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('tambahSantriError');
+      const btn = document.getElementById('btnSubmitTambahSantri');
+      errEl.classList.add('hidden');
+
+      const payload = {
+        id_sipecil: document.getElementById('addIdSipecil').value.trim().toUpperCase(),
+        nama_lengkap: document.getElementById('addNamaSantri').value.trim(),
+        kelas_sekolah: document.getElementById('addKelasSantri').value.trim(),
+        pin: document.getElementById('addPinSantri').value.trim(),
+        no_hp_wali: document.getElementById('addNoHpWali').value.trim(),
+        nama_ayah: document.getElementById('addNamaAyah').value.trim(),
+        nama_ibu: document.getElementById('addNamaIbu').value.trim(),
+        limit_harian: parseRupiah(document.getElementById('addLimitSantri').value),
+        total_saldo: parseRupiah(document.getElementById('addSaldoSantri').value),
+        alamat_lengkap: document.getElementById('addAlamatLengkap').value.trim(),
+        foto_url: document.getElementById('addFotoUrl').value.trim(),
+        status: 'AKTIF'
+      };
+
+      btn.disabled = true;
+      try {
+        const { error: rpcError } = await supabase.rpc('rpc_admin_insert_santri', {
+          p_id_sipecil: payload.id_sipecil,
+          p_nama_lengkap: payload.nama_lengkap,
+          p_kelas_sekolah: payload.kelas_sekolah,
+          p_pin: payload.pin,
+          p_no_hp_wali: payload.no_hp_wali,
+          p_nama_ayah: payload.nama_ayah,
+          p_nama_ibu: payload.nama_ibu,
+          p_limit_harian: payload.limit_harian,
+          p_total_saldo: payload.total_saldo,
+          p_alamat_lengkap: payload.alamat_lengkap,
+          p_pesantren_id: getWritePesantrenId()
+        });
+        if (rpcError) throw rpcError;
+
+        closeTambahSantriModal();
+        await refreshAllData();
+        window.switchSection('santri');
+        window.showToastNotif(`Santri ${payload.nama_lengkap} (${payload.id_sipecil}) berhasil ditambahkan.`, 'Santri Baru Tersimpan');
+      } catch (err) {
+        errEl.textContent = err?.message || 'Gagal menambah santri.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.bukaStrukTransaksiByIndex = (idx) => {
+      const t = lastRenderedTrxList[idx];
+      if (!t) return;
+      const fallbackSplit = splitTanggalJam(t.waktu);
+      const jenisLabel = normalizeJenisLabel(t.jenis, t.catatan);
+      const isSetor = jenisLabel === 'SETOR TUNAI';
+
+      document.getElementById('strukAdminId').textContent = t.id_trx || '-';
+      document.getElementById('strukAdminTanggal').textContent = t.struk_tanggal || fallbackSplit.tanggal;
+      document.getElementById('strukAdminWaktu').textContent = t.struk_waktu || fallbackSplit.waktu;
+      document.getElementById('strukAdminNama').textContent = t.nama || '-';
+      document.getElementById('strukAdminNis').textContent = t.nis || '-';
+      document.getElementById('strukAdminPetugas').textContent = t.petugas || 'Pengurus';
+      document.getElementById('strukAdminJenis').textContent = jenisLabel;
+
+      const detailWrap = document.getElementById('strukAdminDetailWrap');
+      if (isSetor) {
+        if (detailWrap) detailWrap.style.display = 'none';
+        document.getElementById('strukAdminRows').innerHTML = '';
+      } else {
+        if (detailWrap) detailWrap.style.display = 'block';
+        document.getElementById('strukAdminMetode').textContent = t.metode || 'Cash';
+        document.getElementById('strukAdminNominal').textContent = formatRupiah(t.nominal);
+        document.getElementById('strukAdminRows').innerHTML = t.catatan
+          ? `<div class="struk-row"><span style="color:#475569;">Keterangan</span><strong style="text-align:right;max-width:36mm;">${escapeHtml(t.catatan)}</strong></div>`
+          : '';
+      }
+
+      document.getElementById('strukAdminSaldoAwal').textContent = formatRupiah(t.saldo_awal);
+      document.getElementById('strukAdminNominalTrx').textContent = `${isSetor ? '+' : '-'}${formatRupiah(t.nominal)}`;
+      document.getElementById('strukAdminSaldo').textContent = formatRupiah(t.saldo_akhir);
+
+      const m = document.getElementById('modalStrukAdmin');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
+    window.bukaStrukTopupByIndex = (idx) => {
+      const tp = lastRenderedTopupList[idx];
+      if (!tp) return;
+      const fallbackSplit = splitTanggalJam(tp.waktu);
+      const saldoAkhir = parseRupiah(tp.saldo_akhir);
+      const saldoAwal = Math.max(0, saldoAkhir - parseRupiah(tp.nominal));
+
+      document.getElementById('strukAdminId').textContent = tp.id_topup || '-';
+      document.getElementById('strukAdminTanggal').textContent = tp.struk_tanggal || fallbackSplit.tanggal;
+      document.getElementById('strukAdminWaktu').textContent = tp.struk_waktu || fallbackSplit.waktu;
+      document.getElementById('strukAdminNama').textContent = tp.nama || '-';
+      document.getElementById('strukAdminNis').textContent = tp.nis || '-';
+      document.getElementById('strukAdminPetugas').textContent = tp.petugas || 'Pengurus';
+      document.getElementById('strukAdminJenis').textContent = 'SETOR TUNAI';
+
+      const detailWrap = document.getElementById('strukAdminDetailWrap');
+      if (detailWrap) detailWrap.style.display = 'none';
+      document.getElementById('strukAdminRows').innerHTML = '';
+
+      document.getElementById('strukAdminSaldoAwal').textContent = formatRupiah(saldoAwal);
+      document.getElementById('strukAdminNominalTrx').textContent = `+${formatRupiah(tp.nominal)}`;
+      document.getElementById('strukAdminSaldo').textContent = formatRupiah(saldoAkhir);
+
+      const m = document.getElementById('modalStrukAdmin');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
+    window.closeStrukAdminModal = () => {
+      const m = document.getElementById('modalStrukAdmin');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    window.unduhStrukPng = async () => {
+      const area = document.getElementById('print-area');
+      if (!area || typeof html2canvas === 'undefined') return;
+      const canvas = await html2canvas(area, { scale: 3, backgroundColor: '#ffffff', useCORS: true });
+      const a = document.createElement('a');
+      a.download = `Struk-${document.getElementById('strukAdminId').textContent || 'panel'}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    };
+
+    window.downloadRiwayatPdf = () => {
+      const list = lastRenderedTrxList || [];
+      if (!list.length) {
+        window.showToastNotif('Tidak ada data transaksi untuk diunduh.', 'Info');
+        return;
+      }
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        window.showToastNotif('Library PDF belum siap, silakan muat ulang halaman.', 'Gagal');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const filterKelas = document.getElementById('filterKelasTrx')?.value || 'ALL';
+      const totalMasuk = list
+        .filter((t) => normalizeJenisLabel(t.jenis, t.catatan) === 'SETOR TUNAI')
+        .reduce((a, t) => a + t.nominal, 0);
+      const totalKeluar = list
+        .filter((t) => normalizeJenisLabel(t.jenis, t.catatan) !== 'SETOR TUNAI')
+        .reduce((a, t) => a + t.nominal, 0);
+      const tglCetak = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
+
+      doc.setFontSize(14);
+      doc.setFont('helvetica', 'bold');
+      doc.text('LAPORAN RIWAYAT TRANSAKSI — SANGU SIPECIL', 14, 15);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.text('PPS. NU Raden Keunyeup', 14, 21);
+      doc.setFontSize(9);
+      doc.text(`Filter Kelas: ${filterKelas === 'ALL' ? 'Semua Kelas' : filterKelas}  |  Total Data: ${list.length} transaksi  |  Dicetak: ${tglCetak} WIB`, 14, 27);
+      doc.text(`Total Uang Masuk: ${formatRupiah(totalMasuk)}   |   Total Uang Keluar: ${formatRupiah(totalKeluar)}`, 14, 33);
+
+      const rows = list.map((t, idx) => {
+        const jenisLabel = normalizeJenisLabel(t.jenis, t.catatan);
+        const isMasuk = jenisLabel === 'SETOR TUNAI';
+        return [
+          idx + 1,
+          t.id_trx || '-',
+          t.waktu || '-',
+          t.nama || '-',
+          jenisLabel,
+          `${isMasuk ? '+' : '-'}${formatRupiah(t.nominal)}`,
+          t.catatan || '-'
+        ];
+      });
+
+      doc.autoTable({
+        startY: 38,
+        head: [['No', 'ID Transaksi', 'Waktu', 'Nama Santri', 'Jenis', 'Nominal', 'Keterangan']],
+        body: rows,
+        styles: { fontSize: 8, cellPadding: 2.5 },
+        headStyles: { fillColor: [2, 61, 46], textColor: 255, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [244, 248, 246] },
+        columnStyles: {
+          0: { cellWidth: 10 },
+          1: { cellWidth: 32 },
+          2: { cellWidth: 48 },
+          3: { cellWidth: 45 },
+          4: { cellWidth: 32 },
+          5: { cellWidth: 32 },
+          6: { cellWidth: 'auto' }
+        }
+      });
+
+      const fileDate = getJakartaDateKey() || 'backup';
+      doc.save(`Riwayat-Transaksi-${filterKelas === 'ALL' ? 'Semua' : filterKelas}-${fileDate}.pdf`);
+      window.showToastNotif(`PDF berhasil diunduh (${list.length} transaksi).`, 'Unduh PDF');
+    };
+
+    window.printRiwayatTransaksi = () => {
+      const list = lastRenderedTrxList || [];
+      if (!list.length) {
+        window.showToastNotif('Tidak ada data transaksi untuk dicetak.', 'Info');
+        return;
+      }
+      const filterKelas = document.getElementById('filterKelasTrx')?.value || 'ALL';
+      const tglCetak = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
+      const metaEl = document.getElementById('printLaporanMeta');
+      if (metaEl) {
+        metaEl.textContent = `Filter: ${filterKelas === 'ALL' ? 'Semua Kelas' : filterKelas} • ${list.length} transaksi • Dicetak: ${tglCetak} WIB`;
+      }
+      document.body.classList.add('print-laporan-mode');
+      const cleanup = () => {
+        document.body.classList.remove('print-laporan-mode');
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+      window.print();
+      setTimeout(cleanup, 1200);
+    };
+
+    window.backupKeGoogleSheets = async () => {
+      if (!GOOGLE_SHEETS_WEBHOOK_URL || GOOGLE_SHEETS_WEBHOOK_URL.includes('GANTI_DENGAN_URL')) {
+        window.showToastNotif('Silakan isi URL Web App Google Apps Script terlebih dahulu di dalam kode.', 'Konfigurasi Diperlukan');
+        return;
+      }
+      const btn = document.getElementById('btnBackupSheets');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Backup...</span>';
+      }
+      try {
+        const { data: allTrx, error } = await supabase.rpc('rpc_admin_list_transaksi', {
+          p_limit: 2000,
+          p_since: null
+        });
+        if (error) throw error;
+
+        const santriNameMap = new Map((dbState.santri || []).map((s) => [s.id_sipecil, s.nama]));
+        const rows = (allTrx || []).map((t) => {
+          const nis = String(t.id_sipecil || '').trim().toUpperCase();
+          return {
+            id_trx: t.id_transaksi || t.id || '-',
+            waktu: formatTanggalWib(t.waktu_transaksi || t.created_at || ''),
+            nis,
+            nama: t.nama_santri || santriNameMap.get(nis) || nis || '-',
+            jenis: normalizeJenisLabel(t.jenis_transaksi || t.jenis || 'TRANSAKSI', t.keterangan || t.catatan || ''),
+            nominal: parseRupiah(t.nominal_transaksi ?? t.nominal),
+            metode: t.metode_pembayaran || t.metode || 'Cash',
+            petugas: t.petugas || t.kasir || 'Pengurus',
+            saldo_awal: parseRupiah(t.saldo_sebelum ?? t.saldo_awal),
+            saldo_akhir: parseRupiah(t.saldo_sesudah ?? t.saldo_akhir),
+            catatan: t.keterangan || t.catatan || ''
+          };
+        });
+
+        await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            source: 'Sangu SiPecil',
+            exportedAt: new Date().toISOString(),
+            count: rows.length,
+            rows
+          })
+        });
+
+        window.showToastNotif(`Backup ${rows.length} transaksi dikirim ke Google Sheets.`, 'Backup Berhasil');
+      } catch (err) {
+        console.error('Gagal backup ke Google Sheets:', err);
+        window.showToastNotif(err?.message || 'Gagal mengirim backup ke Google Sheets.', 'Backup Gagal');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+      }
+    };
+
+    window.submitAdminSettings = async (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+
+      const oldUsername = String(currentUser?.username || '').trim().toLowerCase();
+      const namaLengkap = document.getElementById('admNama').value.trim();
+      const username = document.getElementById('admUsername').value.trim().toLowerCase();
+      const fotoUrl = document.getElementById('admFotoUrl').value.trim();
+
+      if (!namaLengkap || !username) {
+        window.showToastNotif('Nama lengkap dan username wajib diisi.', 'Validasi');
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Menyimpan...';
+      }
+
+      const targetUsername = oldUsername || username;
+      let saved = false;
+      let lastErrorMessage = '';
+
+      try {
+        let rpcData = null;
+        let rpcError = null;
+
+        ({ data: rpcData, error: rpcError } = await supabase.rpc('rpc_admin_update_profile', {
+          p_old_username: targetUsername,
+          p_username: username,
+          p_nama_lengkap: namaLengkap,
+          p_foto_url: fotoUrl,
+          p_password: null
+        }));
+
+        const isAmbiguousRpc =
+          rpcError?.code === 'PGRST203' ||
+          String(rpcError?.message || '').toLowerCase().includes('could not choose the best candidate');
+
+        if (isAmbiguousRpc) {
+          ({ data: rpcData, error: rpcError } = await supabase.rpc('rpc_admin_update_profile', {
+            p_old_username: targetUsername,
+            p_username: username,
+            p_nama_lengkap: namaLengkap,
+            p_foto_url: fotoUrl
+          }));
+        }
+
+        const isMissingRpc =
+          rpcError?.code === 'PGRST202' ||
+          String(rpcError?.message || '').toLowerCase().includes('could not find the function');
+
+        if (!rpcError) {
+          const row = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+          if (row && row.ok === false) {
+            throw new Error(row.message || 'Gagal memperbarui profil admin.');
+          }
+          saved = true;
+        } else if (!isMissingRpc) {
+          lastErrorMessage = rpcError.message;
+        }
+
+        currentUser = {
+          ...currentUser,
+          username,
+          nama_lengkap: namaLengkap,
+          foto_url: fotoUrl
+        };
+        setAdminSession(currentUser, true);
+        renderHeaderUser();
+        window.openAdminModal();
+
+        if (saved) {
+          window.showToastNotif('Profil admin berhasil diperbarui di Supabase.', 'Profil Tersimpan');
+        } else {
+          window.showToastNotif(
+            lastErrorMessage
+              ? `Profil disimpan lokal. (${lastErrorMessage})`
+              : 'Profil disimpan lokal. Jalankan SQL rpc_admin_update_profile di Supabase agar tersimpan di database.',
+            'Tersimpan Lokal'
+          );
+        }
+      } catch (err) {
+        console.error('Gagal update profil admin:', err);
+        window.showToastNotif(err?.message || 'Gagal menyimpan profil ke Supabase.', 'Gagal');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnHtml;
+        }
+      }
+    };
+
+    window.toggleStatusSantri = async (idx, checkboxEl) => {
+      const s = lastRenderedSantriList[idx];
+      if (!s) return;
+      const newStatus = checkboxEl.checked ? 'AKTIF' : 'NONAKTIF';
+      const oldStatus = s.status;
+
+      checkboxEl.disabled = true;
+      try {
+        const { error: rpcError } = await supabase.rpc('rpc_admin_update_santri', {
+          p_id_sipecil: s.id_sipecil,
+          p_nama_lengkap: s.nama === '-' ? '' : s.nama,
+          p_kelas_sekolah: s.kelas === '-' ? '' : s.kelas,
+          p_pin: s.pin === '-' ? '' : s.pin,
+          p_status: newStatus,
+          p_no_hp_wali: s.no_hp_wali || '',
+          p_limit_harian: s.limit_harian || 0,
+          p_nama_ayah: s.nama_ayah || '',
+          p_nama_ibu: s.nama_ibu || '',
+          p_alamat_lengkap: s.alamat_lengkap || '',
+          p_pesantren_id: s.pesantren_id || getWritePesantrenId()
+        });
+        if (rpcError) throw rpcError;
+
+        s.status = newStatus;
+        const targetInState = dbState.santri.find((item) => item.id_sipecil === s.id_sipecil);
+        if (targetInState) targetInState.status = newStatus;
+
+        const labelSpan = checkboxEl.parentElement?.querySelector('span');
+        if (labelSpan) {
+          labelSpan.textContent = newStatus;
+          labelSpan.className = `text-xs font-bold ${newStatus === 'AKTIF' ? 'text-emerald-700' : 'text-slate-500'}`;
+        }
+        window.showToastNotif(
+          `Status ${s.nama} (${s.id_sipecil}) diubah menjadi ${newStatus}.`,
+          'Status Diperbarui'
+        );
+      } catch (err) {
+        checkboxEl.checked = String(oldStatus || '').toUpperCase() === 'AKTIF';
+        window.showToastNotif(err?.message || 'Gagal mengubah status santri.', 'Gagal');
+      } finally {
+        checkboxEl.disabled = false;
+      }
+    };
+
+    window.openEditSantriModal = (idx) => {
+      const s = lastRenderedSantriList[idx];
+      if (!s) return;
+      document.getElementById('editSantriError').classList.add('hidden');
+      document.getElementById('editIdSipecil').value = s.id_sipecil;
+      document.getElementById('editPinSantri').value = s.pin === '-' ? '' : s.pin;
+      document.getElementById('editNamaSantri').value = s.nama === '-' ? '' : s.nama;
+      document.getElementById('editKelasSantri').value = s.kelas || '';
+      document.getElementById('editStatusSantri').value = String(s.status || 'AKTIF').toUpperCase();
+      document.getElementById('editNoHpWali').value = s.no_hp_wali || '';
+      document.getElementById('editLimitSantri').value = s.limit_harian || 0;
+      document.getElementById('editNamaAyah').value = s.nama_ayah || '';
+      document.getElementById('editNamaIbu').value = s.nama_ibu || '';
+      document.getElementById('editAlamatLengkap').value = s.alamat_lengkap || '';
+      document.getElementById('editFotoUrl').value = s.foto_url || '';
+      const m = document.getElementById('modalEditSantri');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
+    window.closeEditSantriModal = () => {
+      const m = document.getElementById('modalEditSantri');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    const openKonfirmasiSantriModal = ({ title, message, buttonText, variant, onConfirm }) => {
+      pendingKonfirmasiAction = onConfirm;
+      document.getElementById('konfirmasiError').classList.add('hidden');
+      document.getElementById('konfirmasiTitle').textContent = title;
+      document.getElementById('konfirmasiMessage').textContent = message;
+
+      const btn = document.getElementById('btnKonfirmasiLanjut');
+      const iconWrap = document.getElementById('konfirmasiIconWrap');
+      const icon = document.getElementById('konfirmasiIcon');
+      btn.textContent = buttonText || 'Lanjutkan';
+
+      if (variant === 'danger') {
+        iconWrap.className = 'w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0';
+        icon.className = 'fa-solid fa-trash';
+        btn.className = 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm cursor-pointer';
+      } else {
+        iconWrap.className = 'w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0';
+        icon.className = 'fa-solid fa-triangle-exclamation';
+        btn.className = 'px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm cursor-pointer';
+      }
+
+      const m = document.getElementById('modalKonfirmasiSantri');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
+    window.closeKonfirmasiSantriModal = () => {
+      pendingKonfirmasiAction = null;
+      const m = document.getElementById('modalKonfirmasiSantri');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    window.executeKonfirmasiSantri = async () => {
+      if (typeof pendingKonfirmasiAction !== 'function') return;
+      const errEl = document.getElementById('konfirmasiError');
+      const btn = document.getElementById('btnKonfirmasiLanjut');
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      try {
+        await pendingKonfirmasiAction();
+        closeKonfirmasiSantriModal();
+      } catch (err) {
+        errEl.textContent = err?.message || 'Gagal memproses tindakan.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.submitEditSantri = (e) => {
+      e.preventDefault();
+      const idSipecil = document.getElementById('editIdSipecil').value.trim().toUpperCase();
+      const nama = document.getElementById('editNamaSantri').value.trim();
+      const kelas = document.getElementById('editKelasSantri').value.trim();
+      const pin = document.getElementById('editPinSantri').value.trim();
+      const status = document.getElementById('editStatusSantri').value;
+      const noHpWali = document.getElementById('editNoHpWali').value.trim();
+      const limitHarian = parseRupiah(document.getElementById('editLimitSantri').value);
+      const namaAyah = document.getElementById('editNamaAyah').value.trim();
+      const namaIbu = document.getElementById('editNamaIbu').value.trim();
+      const alamatLengkap = document.getElementById('editAlamatLengkap').value.trim();
+      const fotoUrl = document.getElementById('editFotoUrl').value.trim();
+
+      openKonfirmasiSantriModal({
+        title: 'Konfirmasi Simpan Perubahan',
+        message: `Apakah Anda yakin ingin menyimpan perubahan data dan PIN untuk ${nama} (${idSipecil})?`,
+        buttonText: 'Ya, Simpan',
+        variant: 'warning',
+        onConfirm: async () => {
+          const { error: rpcError } = await supabase.rpc('rpc_admin_update_santri', {
+            p_id_sipecil: idSipecil,
+            p_nama_lengkap: nama,
+            p_kelas_sekolah: kelas,
+            p_pin: pin,
+            p_status: status,
+            p_no_hp_wali: noHpWali,
+            p_limit_harian: limitHarian,
+            p_nama_ayah: namaAyah,
+            p_nama_ibu: namaIbu,
+            p_alamat_lengkap: alamatLengkap,
+            p_pesantren_id: isSuperAdminUser()
+              ? activePesantrenFilter
+              : (currentUser?.pesantren_id || 'erka')
+          });
+          if (rpcError) throw rpcError;
+
+          const { error: fotoError } = await supabase.rpc('rpc_admin_update_foto_santri', {
+            p_id_sipecil: idSipecil,
+            p_foto_url: fotoUrl
+          });
+          if (fotoError) throw fotoError;
+
+          closeEditSantriModal();
+          await refreshAllData();
+          window.showToastNotif(`Data ${nama} (${idSipecil}) berhasil diperbarui.`, 'Perubahan Tersimpan');
+        }
+      });
+    };
+
+    const existing = getAdminSession();
+    if (existing && existing.username) {
+      enterDashboard(existing);
+    } else {
+      showLoginView();
+    }
+  </script>
+</body>
+</html>
