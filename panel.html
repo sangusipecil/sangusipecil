@@ -252,6 +252,11 @@
             <span id="badgePendingTopup" class="ml-auto hidden px-2 py-0.5 text-xs font-bold rounded-full bg-amber-400 text-forest-950">0</span>
           </button>
 
+          <button type="button" onclick="switchSection('pengumuman')" data-nav="pengumuman" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-forest-100/80 hover:bg-forest-800/70 hover:text-white font-medium transition cursor-pointer">
+            <i class="fa-solid fa-bullhorn w-4 text-center"></i>
+            <span>Pengumuman</span>
+          </button>
+
           <div class="super-admin-only hidden px-3 pt-3 pb-1 text-xs font-bold uppercase tracking-wider text-amber-300/80">Super Admin</div>
           <button type="button" onclick="switchSection('admin')" data-nav="admin" class="super-admin-only hidden nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-forest-100/80 hover:bg-forest-800/70 hover:text-white font-medium transition cursor-pointer">
             <i class="fa-solid fa-user-shield w-4 text-center"></i>
@@ -634,6 +639,55 @@
                 <tr><td colspan="9" class="py-6 text-center text-slate-400">Memuat data pesantren...</td></tr>
               </tbody>
             </table>
+          </div>
+        </section>
+        <!-- ==================== SECTION: PENGUMUMAN ==================== -->
+        <section id="section-pengumuman" class="hidden space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm p-4"><div class="text-sm font-semibold text-slate-500">Total Pengumuman</div><div id="pgTotal" class="text-3xl font-extrabold text-slate-900">0</div></div>
+            <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm p-4"><div class="text-sm font-semibold text-slate-500">Sedang Tayang</div><div id="pgTayang" class="text-3xl font-extrabold text-emerald-700">0</div></div>
+          </div>
+
+          <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
+            <h2 class="bg-forest-900 px-4 sm:px-5 py-3.5 text-white text-lg font-extrabold flex items-center gap-2"><i class="fa-solid fa-bullhorn text-amber-300"></i><span id="pgJudulForm">Buat Pengumuman Baru</span></h2>
+            <form id="pgForm" class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div class="space-y-4">
+                <div><label class="block text-sm font-bold text-slate-900 mb-1">Judul Pengumuman *</label><input id="pgJudul" required maxlength="80" placeholder="Masukkan judul pengumuman..." class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-forest-600"></div>
+                <div><label class="block text-sm font-bold text-slate-900 mb-1">Isi Pengumuman *</label><textarea id="pgIsi" required rows="6" placeholder="Tuliskan isi informasi yang akan ditampilkan di aplikasi..." class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-forest-600"></textarea></div>
+                <label class="flex items-center gap-2.5 text-sm font-semibold cursor-pointer"><input id="pgAktif" type="checkbox" checked class="w-5 h-5 accent-emerald-600">Aktifkan pengumuman</label>
+              </div>
+              <div class="space-y-4">
+                <div><label class="block text-sm font-bold text-slate-900 mb-1">Kategori Informasi *</label>
+                  <select id="pgKategori" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-forest-600">
+                    <option>Informasi Penting</option><option>Informasi Umum</option><option>Promosi</option><option>Pemeliharaan Sistem</option><option>Pengumuman</option>
+                  </select></div>
+                <div><label class="block text-sm font-bold text-slate-900 mb-1">Tujuan</label><select id="pgPesantren" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-forest-600"><option value="">Semua Pesantren</option></select></div>
+                <div class="rounded-2xl bg-emerald-50 border border-emerald-100 p-4 grid grid-cols-2 gap-3">
+                  <div class="col-span-2 font-extrabold text-forest-900">Pengaturan Waktu Tayang (WIB)</div>
+                  <div><label class="block text-sm font-bold text-slate-900 mb-1">Tanggal Mulai</label><input id="pgTglMulai" type="date" required class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-forest-600"></div>
+                  <div><label class="block text-sm font-bold text-slate-900 mb-1">Jam Mulai</label><input id="pgJamMulai" type="time" required class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-forest-600"></div>
+                  <div><label class="block text-sm font-bold text-slate-900 mb-1">Tanggal Berakhir</label><input id="pgTglAkhir" type="date" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-forest-600"></div>
+                  <div><label class="block text-sm font-bold text-slate-900 mb-1">Jam Berakhir</label><input id="pgJamAkhir" type="time" value="23:59" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-forest-600"></div>
+                  <div class="col-span-2 text-xs text-slate-600">Kosongkan tanggal berakhir kalau ingin tayang terus. Setelah lewat batas, pengumuman otomatis hilang dari aplikasi.</div>
+                </div>
+              </div>
+              <div class="lg:col-span-2 flex gap-3">
+                <button id="pgSimpan" type="submit" class="flex-1 py-3 rounded-xl bg-forest-900 text-white font-bold cursor-pointer">Simpan Pengumuman</button>
+                <button id="pgBatal" type="button" class="hidden px-6 py-3 rounded-xl border border-slate-300 font-bold cursor-pointer">Batal Edit</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
+            <h2 class="bg-forest-900 px-4 sm:px-5 py-3.5 text-white text-lg font-extrabold flex items-center gap-2"><i class="fa-solid fa-list text-amber-300"></i><span>Daftar Pengumuman</span></h2>
+            <div class="p-4 sm:p-5 overflow-x-auto">
+              <table class="w-full text-left text-[15px] whitespace-nowrap">
+                <thead><tr class="bg-forest-50 border-b border-forest-100 text-forest-900">
+                  <th class="py-2.5 px-3">Judul</th><th class="py-2.5 px-3">Kategori</th><th class="py-2.5 px-3">Tujuan</th><th class="py-2.5 px-3">Tanggal Tayang</th><th class="py-2.5 px-3">Tanggal Berakhir</th><th class="py-2.5 px-3">Status</th><th class="py-2.5 px-3">Aksi</th>
+                </tr></thead>
+                <tbody id="pgBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
           </div>
         </section>
       </main>
@@ -1936,7 +1990,8 @@
     };
 
     window.switchSection = (sec) => {
-      if ((sec === 'admin' || sec === 'pesantren') && !isSuperAdminUser()) sec = 'dashboard';
+      if (['admin', 'pesantren'].includes(sec) && !isSuperAdminUser()) sec = 'dashboard';
+      if (sec === 'pengumuman') loadPengumuman();
       if (sec === 'admin') loadAdminList();
       const titles = {
         dashboard: 'Beranda',
@@ -1944,12 +1999,13 @@
         transaksi: 'Riwayat Transaksi',
         topup: 'Setor Tunai',
         admin: 'Manajemen Admin',
-        pesantren: 'Data Pondok Pesantren'
+        pesantren: 'Data Pondok Pesantren',
+        pengumuman: 'Pengumuman'
       };
       const titleEl = document.getElementById('topbarTitle');
       if (titleEl) titleEl.textContent = titles[sec] || 'Beranda';
 
-      ['dashboard', 'santri', 'transaksi', 'topup', 'admin', 'pesantren'].forEach((name) => {
+      ['dashboard', 'santri', 'transaksi', 'topup', 'admin', 'pesantren', 'pengumuman'].forEach((name) => {
         const el = document.getElementById(`section-${name}`);
         if (el) el.classList.toggle('hidden', name !== sec);
       });
@@ -2966,6 +3022,158 @@
     } else {
       showLoginView();
     }
+
+    // ==================== PENGUMUMAN ====================
+    let pengumumanRows = [];
+    let pengumumanEditId = null;
+    let pgNamaPesantren = new Map();
+    const pgEl = (id) => document.getElementById(id);
+
+    const pgFormatWaktu = (iso) => iso
+      ? new Date(iso).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+      : '-';
+
+    // Pecah waktu database menjadi isian tanggal & jam (WIB)
+    const pgPecahWaktu = (iso) => {
+      const wib = new Date(new Date(iso).getTime() + 7 * 3600 * 1000).toISOString();
+      return [wib.slice(0, 10), wib.slice(11, 16)];
+    };
+
+    const pgStatus = (r) => {
+      const now = Date.now();
+      if (!r.aktif) return ['Nonaktif', 'bg-slate-100 text-slate-500'];
+      if (r.berakhir && new Date(r.berakhir).getTime() <= now) return ['Berakhir', 'bg-slate-100 text-slate-500'];
+      if (new Date(r.mulai).getTime() > now) return ['Terjadwal', 'bg-sky-100 text-sky-800'];
+      return ['Tayang', 'bg-emerald-100 text-emerald-800'];
+    };
+
+    const renderPengumuman = () => {
+      const q = (pgEl('globalSearch')?.value || '').toLowerCase().trim();
+      pgEl('pgTotal').textContent = pengumumanRows.length;
+      pgEl('pgTayang').textContent = pengumumanRows.filter((r) => pgStatus(r)[0] === 'Tayang').length;
+      const list = pengumumanRows.filter((r) => `${r.judul} ${r.isi} ${r.kategori}`.toLowerCase().includes(q));
+      const tombol = 'px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer';
+      pgEl('pgBody').innerHTML = list.map((r) => {
+        const [status, warna] = pgStatus(r);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-bold text-slate-900 max-w-[240px] truncate">${escapeHtml(r.judul)}</td>
+            <td class="py-2.5 px-3">${escapeHtml(r.kategori)}</td>
+            <td class="py-2.5 px-3">${escapeHtml(r.pesantren_id ? (pgNamaPesantren.get(r.pesantren_id) || r.pesantren_id) : 'Semua Pesantren')}</td>
+            <td class="py-2.5 px-3">${escapeHtml(pgFormatWaktu(r.mulai))}</td>
+            <td class="py-2.5 px-3">${escapeHtml(pgFormatWaktu(r.berakhir))}</td>
+            <td class="py-2.5 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${warna}">${status}</span></td>
+            <td class="py-2.5 px-3 space-x-1">
+              <button type="button" data-aksi="edit" data-id="${r.id}" class="${tombol} bg-amber-50 border-amber-200 text-amber-800">Edit</button>
+              <button type="button" data-aksi="hapus" data-id="${r.id}" class="${tombol} bg-rose-50 border-rose-200 text-rose-700">Hapus</button>
+              <button type="button" data-aksi="lihat" data-id="${r.id}" class="${tombol} bg-white border-slate-200 text-slate-600">Lihat</button>
+            </td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada pengumuman.</td></tr>';
+    };
+
+    const pgResetForm = () => {
+      pengumumanEditId = null;
+      pgEl('pgForm').reset();
+      [pgEl('pgTglMulai').value, pgEl('pgJamMulai').value] = pgPecahWaktu(new Date().toISOString());
+      pgEl('pgJudulForm').textContent = 'Buat Pengumuman Baru';
+      pgEl('pgBatal').classList.add('hidden');
+    };
+
+    const loadPengumuman = async () => {
+      const superAdmin = isSuperAdminUser();
+      const milikku = currentUser?.pesantren_id || '';
+      if (!superAdmin && !milikku) {
+        window.showToastNotif('Akun ini belum terhubung ke pesantren.', 'Pengumuman');
+        return;
+      }
+      let daftar = supabase.from('pengumuman').select('*').order('created_at', { ascending: false });
+      if (!superAdmin) daftar = daftar.eq('pesantren_id', milikku);
+      const [pes, peng] = await Promise.all([
+        supabase.from('pesantren').select('id, nama_pesantren').order('nama_pesantren'),
+        daftar
+      ]);
+      if (!pes.error) {
+        pgNamaPesantren = new Map(pes.data.map((p) => [p.id, p.nama_pesantren]));
+        const select = pgEl('pgPesantren');
+        const dipilih = select.value;
+        const pilihan = superAdmin ? pes.data : pes.data.filter((p) => p.id === milikku);
+        select.innerHTML = (superAdmin ? '<option value="">Semua Pesantren</option>' : '') + pilihan
+          .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nama_pesantren)}</option>`).join('');
+        select.value = superAdmin ? dipilih : milikku;
+        select.disabled = !superAdmin;
+      }
+      if (peng.error) { window.showToastNotif(peng.error.message, 'Gagal memuat pengumuman'); return; }
+      pengumumanRows = peng.data || [];
+      if (!pgEl('pgTglMulai').value) pgResetForm();
+      renderPengumuman();
+    };
+
+    pgEl('pgForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const tglAkhir = pgEl('pgTglAkhir').value;
+      const data = {
+        judul: pgEl('pgJudul').value.trim(),
+        isi: pgEl('pgIsi').value.trim(),
+        kategori: pgEl('pgKategori').value,
+        pesantren_id: isSuperAdminUser() ? (pgEl('pgPesantren').value || null) : currentUser?.pesantren_id,
+        aktif: pgEl('pgAktif').checked,
+        mulai: `${pgEl('pgTglMulai').value}T${pgEl('pgJamMulai').value}:00+07:00`,
+        berakhir: tglAkhir ? `${tglAkhir}T${pgEl('pgJamAkhir').value || '23:59'}:00+07:00` : null
+      };
+      if (!data.judul || !data.isi) { window.showToastNotif('Judul dan isi wajib diisi.', 'Validasi'); return; }
+      if (data.berakhir && new Date(data.berakhir) <= new Date(data.mulai)) {
+        window.showToastNotif('Waktu berakhir harus setelah waktu mulai.', 'Validasi');
+        return;
+      }
+      pgEl('pgSimpan').disabled = true;
+      const query = pengumumanEditId
+        ? supabase.from('pengumuman').update(data).eq('id', pengumumanEditId)
+        : supabase.from('pengumuman').insert(data);
+      const { data: hasil, error } = await query.select('id');
+      pgEl('pgSimpan').disabled = false;
+      if (error || !hasil?.length) {
+        window.showToastNotif(error?.message || 'Tidak ada data yang tersimpan.', 'Gagal menyimpan');
+        return;
+      }
+      window.showToastNotif('Pengumuman tersimpan.');
+      pgResetForm();
+      loadPengumuman();
+    });
+
+    pgEl('pgBody').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-aksi]');
+      if (!btn) return;
+      const r = pengumumanRows.find((x) => String(x.id) === btn.dataset.id);
+      if (!r) return;
+      if (btn.dataset.aksi === 'lihat') { alert(`${r.judul}\n\n${r.isi}`); return; }
+      if (btn.dataset.aksi === 'hapus') {
+        if (!confirm(`Hapus pengumuman "${r.judul}"?`)) return;
+        const { data: hasil, error } = await supabase.from('pengumuman').delete().eq('id', r.id).select('id');
+        if (error || !hasil?.length) { window.showToastNotif(error?.message || 'Tidak ada data yang terhapus.', 'Gagal'); return; }
+        window.showToastNotif('Pengumuman dihapus.');
+        if (pengumumanEditId === r.id) pgResetForm();
+        loadPengumuman();
+        return;
+      }
+      pengumumanEditId = r.id;
+      pgEl('pgJudul').value = r.judul;
+      pgEl('pgIsi').value = r.isi;
+      pgEl('pgKategori').value = r.kategori;
+      pgEl('pgPesantren').value = r.pesantren_id || '';
+      pgEl('pgAktif').checked = r.aktif;
+      [pgEl('pgTglMulai').value, pgEl('pgJamMulai').value] = pgPecahWaktu(r.mulai);
+      [pgEl('pgTglAkhir').value, pgEl('pgJamAkhir').value] = r.berakhir ? pgPecahWaktu(r.berakhir) : ['', '23:59'];
+      pgEl('pgJudulForm').textContent = 'Edit Pengumuman';
+      pgEl('pgBatal').classList.remove('hidden');
+      pgEl('pgForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    pgEl('pgBatal').addEventListener('click', pgResetForm);
+    pgEl('globalSearch')?.addEventListener('input', renderPengumuman);
+    pgEl('refreshIcon')?.closest('button')?.addEventListener('click', () => {
+      if (!pgEl('section-pengumuman').classList.contains('hidden')) loadPengumuman();
+    });
   </script>
 </body>
 </html>
