@@ -123,22 +123,19 @@
       const password = document.getElementById("password").value;
 
       try {
-        const { data, error } = await supabase.rpc("rpc_login_admin", {
-          p_pesantren_id: pesantrenId,
-          p_password: password
-        });
+        const email = pesantrenId.includes("@") ? pesantrenId : pesantrenId + "@sangu.local";
+const { error } = await supabase.auth.signInWithPassword({ email, password });
+if (error) {
+  showError("Username atau password salah, atau koneksi bermasalah.");
+  return;
+}
 
-        if (error) {
-          showError("Terjadi kesalahan koneksi: " + error.message);
-          return;
-        }
-
-        if (!data || data.length === 0) {
-          showError("ID Pesantren / Username atau password salah.");
-          return;
-        }
-
-        const admin = data[0];
+const { data: admin, error: profilError } = await supabase.rpc("rpc_profil_saya");
+if (profilError || !admin) {
+  await supabase.auth.signOut();
+  showError("Akun tidak aktif atau belum terhubung ke pesantren.");
+  return;
+}
         const sessionPayload = {
           admin_username: admin.admin_username,
           nama_petugas: admin.nama_petugas,
