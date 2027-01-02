@@ -588,8 +588,10 @@
             </h2>
           </div>
           <div class="p-5 space-y-2 text-sm text-slate-600">
-            <div class="font-bold text-slate-900">Akun Super Admin Aktif</div>
-            <p>Kelola akun petugas dan hak akses tiap pesantren dari sini.</p>
+            <div class="overflow-x-auto"><table class="w-full text-left">
+              <thead><tr class="bg-slate-50 text-slate-900"><th class="py-2.5 px-3">Username</th><th class="py-2.5 px-3">Nama petugas</th><th class="py-2.5 px-3">Role</th><th class="py-2.5 px-3">Pesantren</th><th class="py-2.5 px-3">Status</th></tr></thead>
+              <tbody id="tableAdminBody"></tbody>
+            </table></div>
           </div>
         </section>
 
@@ -1318,7 +1320,7 @@
           username,
           nama_lengkap: user.nama_lengkap || user.nama_petugas || username,
           role: String(user.role || 'ADMIN').toUpperCase(),
-          pesantren_id: String(user.pesantren_id || 'erka').trim().toLowerCase(),
+          pesantren_id: String(user.pesantren_id || '').trim().toLowerCase(),
           nama_pesantren: user.nama_pesantren || '',
           kode_id: user.kode_id || '',
           no_hp_pengurus: user.no_hp_pengurus || '',
@@ -1419,7 +1421,7 @@
         activePesantrenFilter = sessionStorage.getItem('ssp_superadmin_pesantren') || 'ALL';
         await syncHeroSuperAdminControls();
       } else {
-        activePesantrenFilter = currentUser?.pesantren_id || 'erka';
+        activePesantrenFilter = currentUser?.pesantren_id || '';
         await syncHeroSuperAdminControls();
       }
     };
@@ -1642,7 +1644,7 @@
 
       const activeId = isSuperAdminUser()
         ? (typeof activePesantrenFilter !== 'undefined' ? activePesantrenFilter : 'ALL')
-        : (currentUser?.pesantren_id || 'erka');
+        : (currentUser?.pesantren_id || '');
 
       await syncSidebarPesantrenName(activeId, currentUser?.nama_pesantren);
 
@@ -1651,7 +1653,20 @@
       }
     };
 
-    window.handleLogout = () => {
+    const loadAdminList = async () => {
+      const tbody = document.getElementById('tableAdminBody');
+      if (!tbody) return;
+      const { data, error } = await supabase.rpc('rpc_admin_list_admin');
+      const info = (msg) => `<tr><td colspan="5" class="py-6 text-center text-slate-400">${escapeHtml(msg)}</td></tr>`;
+      if (error) { tbody.innerHTML = info('Gagal memuat admin: ' + error.message); return; }
+      tbody.innerHTML = (data || []).map((a) => '<tr>' +
+        [a.username, a.nama_petugas, a.role, a.nama_pesantren || 'Semua', a.status]
+          .map((v) => `<td class="py-2.5 px-3">${escapeHtml(v || '-')}</td>`).join('') +
+        '</tr>').join('') || info('Belum ada admin.');
+    };
+
+    window.handleLogout = async () => {
+      await supabase.auth.signOut();
       clearAdminSession();
       showLoginView();
     };
@@ -1697,7 +1712,7 @@
           const sisaLimit = limitHarian > 0 ? Math.min(rawSisaLimit, limitHarian) : saldo;
           return {
             id_sipecil: id,
-            pesantren_id: String(s.pesantren_id || rpcRow.pesantren_id || det.pesantren_id || 'erka').toLowerCase(),
+            pesantren_id: String(s.pesantren_id || rpcRow.pesantren_id || det.pesantren_id || '').toLowerCase(),
             nama: s.nama_lengkap || rpcRow.nama_lengkap || det.nama_lengkap || '-',
             kelas: s.kelas_sekolah || rpcRow.kelas_sekolah || det.kelas_sekolah || '-',
             pin: String(s.pin || rpcRow.pin || det.pin || '-'),
@@ -1721,7 +1736,7 @@
           const strukSplit = formatTanggalStruk(iso);
           return {
             id_trx: t.id_transaksi || t.id || '-',
-            pesantren_id: String(t.pesantren_id || 'erka').toLowerCase(),
+            pesantren_id: String(t.pesantren_id || '').toLowerCase(),
             waktu: formatTanggalWib(iso),
             struk_tanggal: strukSplit.tanggal,
             struk_waktu: strukSplit.waktu,
@@ -1755,7 +1770,7 @@
           const strukSplit = formatTanggalStruk(iso);
           return {
             id_topup: tp.id_topup || tp.id || '-',
-            pesantren_id: String(tp.pesantren_id || 'erka').toLowerCase(),
+            pesantren_id: String(tp.pesantren_id || '').toLowerCase(),
             waktu: formatTanggalWib(iso),
             struk_tanggal: strukSplit.tanggal,
             struk_waktu: strukSplit.waktu,
@@ -1776,7 +1791,7 @@
         const filterKelasTopupEl = document.getElementById('filterKelasTopup');
         const activeFilterId = isSuperAdminUser()
           ? (activePesantrenFilter || 'ALL')
-          : (currentUser?.pesantren_id || 'erka');
+          : (currentUser?.pesantren_id || '');
 
         const scopedSantri = activeFilterId === 'ALL'
           ? santri
@@ -1811,6 +1826,8 @@
     };
 
     window.switchSection = (sec) => {
+      if ((sec === 'admin' || sec === 'pesantren') && !isSuperAdminUser()) sec = 'dashboard';
+      if (sec === 'admin') loadAdminList();
       const titles = {
         dashboard: 'Beranda',
         santri: 'Data Santri',
@@ -1832,6 +1849,10 @@
         btn.className = active
           ? 'nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-forest-100 text-forest-950 font-bold shadow-sm transition cursor-pointer'
           : 'nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-forest-100/80 hover:bg-forest-800/70 hover:text-white font-medium transition cursor-pointer';
+        if (['admin', 'pesantren'].includes(btn.getAttribute('data-nav'))) {
+          btn.classList.add('super-admin-only');
+          btn.classList.toggle('hidden', !isSuperAdminUser());
+        }
       });
 
       if (window.innerWidth < 1024) {
@@ -2223,8 +2244,8 @@
 
     const getNextNurkId = () => {
       const targetPesantren = isSuperAdminUser()
-        ? (activePesantrenFilter && activePesantrenFilter !== 'ALL' ? activePesantrenFilter : 'erka')
-        : (currentUser?.pesantren_id || 'erka');
+        ? (activePesantrenFilter && activePesantrenFilter !== 'ALL' ? activePesantrenFilter : '')
+        : (currentUser?.pesantren_id || '');
 
       const rawPrefix = (currentUser?.kode_id || (targetPesantren === 'alinshof' ? 'ALIN' : 'NURK'))
         .toString()
@@ -2277,9 +2298,9 @@
       if (isSuperAdminUser()) {
         return activePesantrenFilter && activePesantrenFilter !== 'ALL'
           ? activePesantrenFilter
-          : (currentUser?.pesantren_id || 'erka');
+          : (currentUser?.pesantren_id || '');
       }
-      return currentUser?.pesantren_id || 'erka';
+      return currentUser?.pesantren_id || '';
     };
 
     window.submitTambahSantri = async (e) => {
@@ -2812,7 +2833,7 @@
             p_alamat_lengkap: alamatLengkap,
             p_pesantren_id: isSuperAdminUser()
               ? activePesantrenFilter
-              : (currentUser?.pesantren_id || 'erka')
+              : (currentUser?.pesantren_id || '')
           });
           if (rpcError) throw rpcError;
 
