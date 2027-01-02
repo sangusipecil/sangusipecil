@@ -189,6 +189,10 @@
     .scene-sun { transform-origin: center; animation: sunPulse 5s ease-in-out infinite; }
     .scene-moon { transform-origin: center; animation: moonDrift 6s ease-in-out infinite; }
   </style>
+  <style>
+    input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+    input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  </style>
 </head>
 <body class="min-h-screen">
 
@@ -1065,8 +1069,15 @@
   </div>
 
     <div id="modalPesantren" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-    <form id="formPesantren" onsubmit="kirimFormPesantren(event)" class="w-full max-w-md max-h-full overflow-y-auto bg-white rounded-2xl p-5 space-y-3 text-sm text-slate-700">
-      <h3 class="text-lg font-extrabold text-forest-900">Ubah Data Pesantren</h3>
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="bg-forest-900 px-5 py-4 flex items-center justify-between text-white shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-amber-300"></i><span>Ubah Data Pesantren</span></h3>
+          <p class="text-xs text-emerald-100/80 mt-0.5">Mengubah Kode ID akan mengganti ID semua santrinya</p>
+        </div>
+        <button type="button" onclick="tutupModalPesantren()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="formPesantren" onsubmit="kirimFormPesantren(event)" class="p-6 space-y-3 text-sm text-slate-700 overflow-y-auto">
         <label class="block font-semibold">ID Pesantren<input name="id" readonly class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 disabled:bg-slate-100"></label>
         <label class="block font-semibold">Kode ID<input name="kode_id" required class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 disabled:bg-slate-100"></label>
         <label class="block font-semibold">Nama Pesantren<input name="nama_pesantren" required class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 disabled:bg-slate-100"></label>
@@ -1074,13 +1085,14 @@
         <label class="block font-semibold">No. HP Pengurus<input name="no_hp_pengurus" inputmode="numeric" class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 disabled:bg-slate-100"></label>
         <label class="block font-semibold">Alamat<input name="alamat_pesantren"  class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 disabled:bg-slate-100"></label>
         <label class="block font-semibold">Link Google Maps<input name="maps_url" type="url" placeholder="https://" class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 disabled:bg-slate-100"></label>
-        <label class="block font-semibold">Biaya Admin per Bulan<input name="biaya_admin_bulanan" type="number" min="0" required class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 disabled:bg-slate-100"></label>
+        <label class="block font-semibold">Biaya Admin per Bulan<input name="biaya_admin_bulanan" type="number" inputmode="numeric" min="0" required class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 disabled:bg-slate-100"></label>
         <label class="block font-semibold">Status<select name="aktif" class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 disabled:bg-slate-100"><option value="true">Aktif</option><option value="false">Nonaktif</option></select></label>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="tutupModalPesantren()" class="px-4 py-2 rounded-lg border border-slate-300 font-bold cursor-pointer">Batal</button>
         <button type="submit" class="px-4 py-2 rounded-lg bg-forest-900 text-white font-bold cursor-pointer">Simpan</button>
       </div>
     </form>
+    </div>
   </div>
 
   <script type="module">
@@ -1418,6 +1430,10 @@
       }).join('');
     };
 
+    document.addEventListener('wheel', (e) => {
+      if (e.target.type === 'number') e.target.blur();
+    }, { passive: true });
+
     const simpanPesantren = async (p) => {
       const { error } = await supabase.rpc('rpc_admin_update_pesantren', {
         p_id: p.id, p_kode_id: p.kode_id, p_nama_pesantren: p.nama_pesantren,
@@ -1428,6 +1444,7 @@
       if (error) { window.showToastNotif(error.message, 'Gagal menyimpan'); return false; }
       window.showToastNotif('Data pesantren tersimpan.');
       await syncHeroSuperAdminControls();
+      await window.refreshAllData();
       return true;
     };
 
@@ -1456,6 +1473,10 @@
       const data = {};
       [...e.target.elements].forEach((el) => { if (el.name) data[el.name] = el.value.trim(); });
       data.aktif = data.aktif === 'true';
+      data.kode_id = data.kode_id.toUpperCase();
+      const lama = pesantrenRowsCache.find((r) => String(r.id) === data.id);
+      if (lama && lama.kode_id !== data.kode_id &&
+          !confirm(`Kode ID ${lama.kode_id} menjadi ${data.kode_id}. ID semua santri ikut berubah, kartu dan login wali harus memakai ID baru. Lanjutkan?`)) return;
       if (await simpanPesantren(data)) window.tutupModalPesantren();
     };
 
@@ -1470,7 +1491,11 @@
 
       if (addBtn) addBtn.classList.toggle('hidden', isSuperAdmin);
       if (selectEl) selectEl.classList.toggle('hidden', !isSuperAdmin);
-      if (!isSuperAdmin) return;
+      if (!isSuperAdmin) {
+        const { data: p } = await supabase.from('pesantren').select('kode_id').eq('id', currentUser?.pesantren_id || '').maybeSingle();
+        if (p?.kode_id) currentUser.kode_id = p.kode_id;
+        return;
+      }
 
       try {
         const { data } = await supabase.rpc('rpc_admin_list_pesantren');
