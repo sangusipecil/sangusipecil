@@ -615,16 +615,19 @@
             <table class="w-full text-left text-[15px] whitespace-nowrap">
               <thead>
                 <tr class="bg-forest-50 border-b border-forest-100 text-forest-900">
-                  <th class="py-2.5 px-3">ID</th>
-                  <th class="py-2.5 px-3">Nama Pesantren</th>
+                  <th class="py-2.5 px-3">ID Pesantren</th>
                   <th class="py-2.5 px-3">Kode ID</th>
+                  <th class="py-2.5 px-3">Nama Pesantren</th>
+                  <th class="py-2.5 px-3">Nama Pengurus</th>
                   <th class="py-2.5 px-3">No. HP Pengurus</th>
+                  <th class="py-2.5 px-3">Lokasi Pesantren</th>
                   <th class="py-2.5 px-3">Biaya Admin</th>
                   <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 px-3">Aksi</th>
                 </tr>
               </thead>
               <tbody id="tablePesantrenBody" class="divide-y divide-slate-100">
-                <tr><td colspan="6" class="py-6 text-center text-slate-400">Memuat data pesantren...</td></tr>
+                <tr><td colspan="9" class="py-6 text-center text-slate-400">Memuat data pesantren...</td></tr>
               </tbody>
             </table>
           </div>
@@ -1061,6 +1064,25 @@
     </div>
   </div>
 
+    <div id="modalPesantren" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <form id="formPesantren" onsubmit="kirimFormPesantren(event)" class="w-full max-w-md max-h-full overflow-y-auto bg-white rounded-2xl p-5 space-y-3 text-sm text-slate-700">
+      <h3 class="text-lg font-extrabold text-forest-900">Ubah Data Pesantren</h3>
+        <label class="block font-semibold">ID Pesantren<input name="id" readonly class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 disabled:bg-slate-100"></label>
+        <label class="block font-semibold">Kode ID<input name="kode_id" required class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 disabled:bg-slate-100"></label>
+        <label class="block font-semibold">Nama Pesantren<input name="nama_pesantren" required class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 disabled:bg-slate-100"></label>
+        <label class="block font-semibold">Nama Pengurus<input name="nama_pengurus"  class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 disabled:bg-slate-100"></label>
+        <label class="block font-semibold">No. HP Pengurus<input name="no_hp_pengurus" inputmode="numeric" class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 disabled:bg-slate-100"></label>
+        <label class="block font-semibold">Alamat<input name="alamat_pesantren"  class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 disabled:bg-slate-100"></label>
+        <label class="block font-semibold">Link Google Maps<input name="maps_url" type="url" placeholder="https://" class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 disabled:bg-slate-100"></label>
+        <label class="block font-semibold">Biaya Admin per Bulan<input name="biaya_admin_bulanan" type="number" min="0" required class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 disabled:bg-slate-100"></label>
+        <label class="block font-semibold">Status<select name="aktif" class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 disabled:bg-slate-100"><option value="true">Aktif</option><option value="false">Nonaktif</option></select></label>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="tutupModalPesantren()" class="px-4 py-2 rounded-lg border border-slate-300 font-bold cursor-pointer">Batal</button>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-forest-900 text-white font-bold cursor-pointer">Simpan</button>
+      </div>
+    </form>
+  </div>
+
   <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -1366,26 +1388,75 @@
       const tbody = document.getElementById('tablePesantrenBody');
       if (!tbody) return;
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada data pesantren.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" class="py-6 text-center text-slate-400">Belum ada data pesantren.</td></tr>';
         return;
       }
+      const tombol = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border text-xs font-bold cursor-pointer';
       tbody.innerHTML = rows.map((p) => {
         const aktif = p.aktif !== false;
+        let hp = String(p.no_hp_pengurus || '').replace(/\D/g, '');
+        if (hp.startsWith('0')) hp = '62' + hp.slice(1);
+        const maps = String(p.maps_url || '').trim();
+        const id = escapeHtml(p.id);
         return `
           <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-3 id-mono text-xs font-bold text-slate-700">${escapeHtml(p.id)}</td>
-            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(p.nama_pesantren || '-')}</td>
+            <td class="py-2.5 px-3 id-mono text-xs font-bold text-slate-700">${id}</td>
             <td class="py-2.5 px-3 id-mono text-xs">${escapeHtml(p.kode_id || '-')}</td>
-            <td class="py-2.5 px-3 text-slate-600">${escapeHtml(p.no_hp_pengurus || '-')}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(p.nama_pesantren || '-')}</td>
+            <td class="py-2.5 px-3 text-slate-700">${escapeHtml(p.nama_pengurus || '-')}</td>
+            <td class="py-2.5 px-3">${hp ? `<a href="https://wa.me/${hp}" target="_blank" rel="noopener" class="${tombol} bg-emerald-50 border-emerald-200 text-emerald-800"><i class="fa-brands fa-whatsapp text-sm"></i>${escapeHtml(p.no_hp_pengurus)}</a>` : '-'}</td>
+            <td class="py-2.5 px-3">${maps.startsWith('https://') ? `<a href="${escapeHtml(maps)}" target="_blank" rel="noopener" class="${tombol} bg-white border-slate-200 text-slate-700"><i class="fa-solid fa-map-location-dot text-rose-600"></i>Lihat Lokasi</a>` : '-'}</td>
             <td class="py-2.5 px-3 font-semibold text-forest-700">${formatRupiah(p.biaya_admin_bulanan ?? 0)}</td>
             <td class="py-2.5 px-3">
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">
-                ${aktif ? 'AKTIF' : 'NONAKTIF'}
-              </span>
+              <button type="button" role="switch" aria-checked="${aktif}" data-aksi="status" data-id="${id}" class="inline-flex items-center gap-2 cursor-pointer">
+                <span class="relative inline-block w-11 h-6 rounded-full ${aktif ? 'bg-emerald-600' : 'bg-slate-200'}"><span class="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow ${aktif ? 'right-0.5' : 'left-0.5'}"></span></span>
+                <span class="text-xs font-bold ${aktif ? 'text-emerald-700' : 'text-slate-500'}">${aktif ? 'AKTIF' : 'NONAKTIF'}</span>
+              </button>
             </td>
-          </tr>
-        `;
+            <td class="py-2.5 px-3"><button type="button" data-aksi="ubah" data-id="${id}" class="${tombol} bg-forest-50 border-forest-100 text-forest-900"><i class="fa-solid fa-pen-to-square"></i>Ubah</button></td>
+          </tr>`;
       }).join('');
+    };
+
+    const simpanPesantren = async (p) => {
+      const { error } = await supabase.rpc('rpc_admin_update_pesantren', {
+        p_id: p.id, p_kode_id: p.kode_id, p_nama_pesantren: p.nama_pesantren,
+        p_nama_pengurus: p.nama_pengurus, p_no_hp: p.no_hp_pengurus,
+        p_alamat: p.alamat_pesantren, p_maps_url: p.maps_url,
+        p_biaya: Number(p.biaya_admin_bulanan) || 0, p_aktif: p.aktif
+      });
+      if (error) { window.showToastNotif(error.message, 'Gagal menyimpan'); return false; }
+      window.showToastNotif('Data pesantren tersimpan.');
+      await syncHeroSuperAdminControls();
+      return true;
+    };
+
+    document.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-aksi]');
+      if (!btn) return;
+      const p = pesantrenRowsCache.find((r) => String(r.id) === btn.dataset.id);
+      if (!p) return;
+      if (btn.dataset.aksi === 'status') {
+        const aktif = p.aktif === false;
+        if (!aktif && !confirm(`Nonaktifkan ${p.nama_pesantren}? Admin pesantren ini tidak akan bisa mengakses data.`)) return;
+        await simpanPesantren({ ...p, aktif });
+        return;
+      }
+      const form = document.getElementById('formPesantren');
+      [...form.elements].forEach((el) => { if (el.name) el.value = p[el.name] ?? ''; });
+      form.elements.aktif.value = String(p.aktif !== false);
+      form.elements.nama_pengurus.disabled = !p.nama_pengurus;
+      document.getElementById('modalPesantren').classList.remove('hidden');
+    });
+
+    window.tutupModalPesantren = () => document.getElementById('modalPesantren').classList.add('hidden');
+
+    window.kirimFormPesantren = async (e) => {
+      e.preventDefault();
+      const data = {};
+      [...e.target.elements].forEach((el) => { if (el.name) data[el.name] = el.value.trim(); });
+      data.aktif = data.aktif === 'true';
+      if (await simpanPesantren(data)) window.tutupModalPesantren();
     };
 
     const syncHeroSuperAdminControls = async () => {
@@ -1402,10 +1473,7 @@
       if (!isSuperAdmin) return;
 
       try {
-        const { data } = await supabase
-          .from('pesantren')
-          .select('id, nama_pesantren, kode_id, no_hp_pengurus, biaya_admin_bulanan, aktif')
-          .order('nama_pesantren', { ascending: true });
+        const { data } = await supabase.rpc('rpc_admin_list_pesantren');
 
         pesantrenRowsCache = Array.isArray(data) ? data : [];
         renderPesantrenTable(pesantrenRowsCache);
