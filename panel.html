@@ -587,11 +587,19 @@
               <span>Manajemen Admin</span>
             </h2>
           </div>
-          <div class="p-5 space-y-2 text-sm text-slate-600">
-            <div class="overflow-x-auto"><table class="w-full text-left">
-              <thead><tr class="bg-slate-50 text-slate-900"><th class="py-2.5 px-3">Username</th><th class="py-2.5 px-3">Nama petugas</th><th class="py-2.5 px-3">Role</th><th class="py-2.5 px-3">Pesantren</th><th class="py-2.5 px-3">Status</th></tr></thead>
-              <tbody id="tableAdminBody"></tbody>
-            </table></div>
+          <div class="p-4 sm:p-5 overflow-x-auto">
+            <table class="w-full text-left text-[15px] whitespace-nowrap">
+              <thead>
+                <tr class="bg-forest-50 border-b border-forest-100 text-forest-900">
+                  <th class="py-2.5 px-3">Username</th>
+                  <th class="py-2.5 px-3">Nama Pengurus</th>
+                  <th class="py-2.5 px-3">Role</th>
+                  <th class="py-2.5 px-3">Pesantren</th>
+                  <th class="py-2.5 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="tableAdminBody" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
         </section>
 
@@ -1659,10 +1667,19 @@
       const { data, error } = await supabase.rpc('rpc_admin_list_admin');
       const info = (msg) => `<tr><td colspan="5" class="py-6 text-center text-slate-400">${escapeHtml(msg)}</td></tr>`;
       if (error) { tbody.innerHTML = info('Gagal memuat admin: ' + error.message); return; }
-      tbody.innerHTML = (data || []).map((a) => '<tr>' +
-        [a.username, a.nama_petugas, a.role, a.nama_pesantren || 'Semua', a.status]
-          .map((v) => `<td class="py-2.5 px-3">${escapeHtml(v || '-')}</td>`).join('') +
-        '</tr>').join('') || info('Belum ada admin.');
+      tbody.innerHTML = (data || []).map((a) => {
+        const aktif = String(a.status || '').toUpperCase() === 'AKTIF';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 id-mono text-xs font-bold text-slate-700">${escapeHtml(a.username)}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(a.nama_petugas || '-')}</td>
+            <td class="py-2.5 px-3 text-slate-600">${a.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Admin'}</td>
+            <td class="py-2.5 px-3 text-slate-600">${escapeHtml(a.nama_pesantren || 'Semua Pesantren')}</td>
+            <td class="py-2.5 px-3">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">${aktif ? 'AKTIF' : 'NONAKTIF'}</span>
+            </td>
+          </tr>`;
+      }).join('') || info('Belum ada admin.');
     };
 
     window.handleLogout = async () => {
